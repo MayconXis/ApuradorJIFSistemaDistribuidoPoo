@@ -18,7 +18,6 @@ import java.util.Set;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** TA-01. Algoritmo de balanceamento: anel de hash com carga limitada (RNF-04, RNF-05, RNF-07). */
 @DisplayName("TA-01 Balanceamento: hash consistente com carga limitada")
 class AnelDeHashLimitadoTest {
 
@@ -38,7 +37,6 @@ class AnelDeHashLimitadoTest {
         return maior;
     }
 
-    /** Confere o que tem de valer depois de qualquer operação. */
     private static void conferirInvariantes(AnelDeHashLimitado anel, int chavesEsperadas) {
         Map<String, Integer> contagem = new HashMap<>();
         for (String dono : anel.atribuicoes().values()) {
@@ -179,7 +177,7 @@ class AnelDeHashLimitadoTest {
     @DisplayName("Pontos virtuais: com 64 pontos por worker a divisão natural fica mais uniforme do que com 1")
     void pontosVirtuaisUniformizam() {
         int chaves = 3000;
-        double folgaEnorme = 100.0; // o teto não interfere: mede só o espalhamento do hash
+        double folgaEnorme = 100.0;
         int piorCom1 = 0;
         int piorCom64 = 0;
         for (int pontos : new int[] {1, 64}) {

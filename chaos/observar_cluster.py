@@ -1,16 +1,3 @@
-"""
-Observa o painel do cluster (GET /api/cluster) e mede o tempo de recuperação
-depois da queda de um worker. Rodar em paralelo com o teste de falha.
-
-  python3 chaos/observar_cluster.py --base http://localhost:8080 --intervalo 0.2
-
-Para cada worker que sai de VIVO, registra:
-  queda estimada  = instante da primeira leitura em que ele não está VIVO, menos o silêncio informado;
-  detecção        = primeira leitura em que ele aparece como MORTO;
-  reatribuição    = primeira leitura em que ele não tem mais chaves no anel.
-Tempo de recuperação = reatribuição menos queda estimada. A precisão é a do intervalo de leitura.
-Só usa a biblioteca padrão do Python.
-"""
 import argparse
 import json
 import time

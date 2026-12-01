@@ -3,7 +3,7 @@
 Trabalho final de Programação Orientada a Objetos e de Sistemas Distribuídos.
 Equipe: Maycon Douglas da Silva, Felype de Moura Lino e Silva, Maria Eduarda Mendonça Fernandes. IFG Câmpus Inhumas, Engenharia de Software.
 
-Os diagramas aparecem reduzidos neste relatório. Cada um está em página inteira em `documentos/fase-0-requisitos/04-diagramas.pdf`, e o arquivo editável (.drawio) está em `docs/diagramas/`.
+Os diagramas aparecem reduzidos neste relatório. Cada um está em página inteira em `documentos/diagramas.pdf`, e o arquivo editável (.drawio) está em `docs/diagramas/`.
 
 **Como ler este relatório.** Três marcas aparecem ao longo do texto. **SUPOSIÇÃO** é algo que assumimos por falta de informação e que o grupo precisa validar. **HIPÓTESE** é uma afirmação nossa sobre o uso do sistema, sem dado que a sustente. **A MEDIR** marca o que ainda não foi medido. **Fora do k3s** marca números medidos com o sistema inteiro rodando como processos locais, sem containers, em 17/11/2026. **No k3s** marca números medidos em 18/11/2026 no cluster do grupo, uma máquina virtual no MacBook Air do Maycon. Todo número de resultado deste relatório veio de uma execução real, e a seção 8 diz onde está a saída de cada um.
 
@@ -429,7 +429,7 @@ Capturas da interface Angular rodando contra o sistema real, em 18/11/2026, com 
 
 No k3s, o painel passou pela mesma sequência (VIVO, SUSPEITO, MORTO e VIVO de novo) durante o TF-01 e o TF-02b. Os instantes estão na seção 6.4, lidos do mesmo endpoint que alimenta o painel.
 
-Os números do k3s já estão nas seções 6.4 e 8.3. A Ata 004 (revisão pós-testes) é do grupo: data, presença e o que foi decidido a partir desses números.
+Os números do k3s já estão nas seções 6.4 e 8.3. A Ata 004 (revisão pós-testes, 27/11/2026), no documento de requisitos, registra o que o grupo decidiu a partir desses números: manter os parâmetros dos algoritmos e assumir como limitações o falso positivo com atraso de 2,5 s no heartbeat e o Gateway em réplica única.
 
 ## 9. Limitações
 

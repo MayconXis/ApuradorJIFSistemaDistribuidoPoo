@@ -3,12 +3,6 @@ package br.edu.ifg.apurador.core.tabela;
 import br.edu.ifg.apurador.core.sumula.Equipe;
 import java.util.Objects;
 
-/**
- * Uma linha da classificação final: a colocação da equipe e o critério que a decidiu.
- * Imutável: todos os atributos são final e não há setters. Dois cálculos com os
- * mesmos jogos produzem posições iguais (equals), o que permite conferir que o
- * reprocessamento de um evento não muda o resultado.
- */
 public final class Posicao {
 
     private final int colocacao;
@@ -40,12 +34,10 @@ public final class Posicao {
         return pontos;
     }
 
-    /** Critério que separou esta equipe das que estavam empatadas com ela. */
     public String getCriterioDecisivo() {
         return criterioDecisivo;
     }
 
-    /** True quando nenhum critério numérico separou as equipes e falta o sorteio. */
     public boolean isPendenteDeSorteio() {
         return pendenteDeSorteio;
     }

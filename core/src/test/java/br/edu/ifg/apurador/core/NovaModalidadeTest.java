@@ -27,15 +27,9 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/**
- * TU-07. Extensibilidade (RNF-10) e testabilidade (RNF-11).
- * A modalidade abaixo é fictícia, criada só para o teste. Ela não representa
- * nenhuma regra do regulamento.
- */
 @DisplayName("TU-07 Nova modalidade sem alterar o Classificador, e core sem Spring")
 class NovaModalidadeTest {
 
-    /** Modalidade inventada para o teste: vitória vale 2, empate 1, derrota 0. */
     static class ModalidadeFicticia extends Modalidade {
 
         ModalidadeFicticia() {
@@ -79,8 +73,6 @@ class NovaModalidadeTest {
 
         List<Posicao> classificacao = new Classificador().classificar(chave, ficticia);
 
-        // Todas com 2 pontos. Confronto direto não vale para três. Saldo: A +2, B -1, C -1.
-        // B e C voltam ao confronto direto: B venceu C.
         assertEquals(Arrays.asList("A", "B", "C"), ordem(classificacao));
         assertEquals(Arrays.asList("Saldo de gols", "Confronto direto", "Confronto direto"), criterios(classificacao));
         assertEquals(2, classificacao.get(0).getPontos());

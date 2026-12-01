@@ -30,7 +30,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** TA-03. O Dispatcher: despacho, reatribuição e varredura (RNF-01, RNF-02, RNF-06, RNF-14, RF-02, RF-12). */
 @DisplayName("TA-03 Dispatcher: despacho, reatribuição na queda e varredura de pendentes")
 class CoordenadorTest {
 
@@ -142,7 +141,6 @@ class CoordenadorTest {
         registrador.registrar(EventoDeResultado.gols("e1", "A", partidasA.get(0), 4, 1));
         List<String> chavesDoMorto = anel.chavesDe(donoDeA);
 
-        // os outros dois continuam mandando heartbeat, o dono da chave A para
         for (int segundo = 1; segundo <= 6; segundo++) {
             relogio.avancar(1000);
             for (String worker : new String[] {"worker-0", "worker-1", "worker-2"}) {
@@ -207,7 +205,6 @@ class CoordenadorTest {
         tresWorkersVivos();
         registrador.registrar(EventoDeResultado.gols("e1", "A", partidasA.get(0), 4, 1));
 
-        // o Dispatcher cai e volta: anel e detector novos, o histórico é o mesmo
         FilaEmMemoria filaNova = new FilaEmMemoria();
         AnelDeHashLimitado anelNovo = new AnelDeHashLimitado(64, 0.25);
         Coordenador reiniciado = new Coordenador(anelNovo, new DetectorDeFalhas(relogio, 3000, 5000), filaNova, historico);

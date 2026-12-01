@@ -5,13 +5,6 @@ import br.edu.ifg.apurador.core.sumula.Lado;
 import br.edu.ifg.apurador.core.sumula.Partida;
 import java.util.Collection;
 
-/**
- * Contas feitas sobre uma coleção de partidas. Classe utilitária: só métodos static,
- * construtor private. Recebe Collection porque só percorre os jogos.
- *
- * Partidas sem placar são ignoradas. Quem chama decide quais jogos entram:
- * todos os da chave ou só os jogos entre as equipes empatadas.
- */
 public final class Estatisticas {
 
     private Estatisticas() {
@@ -47,7 +40,6 @@ public final class Estatisticas {
         return total;
     }
 
-    /** Gols (ou sets, no voleibol) a favor. */
     public static int marcados(Equipe equipe, Collection<Partida> jogos) {
         int total = 0;
         for (Partida p : jogos) {
@@ -58,7 +50,6 @@ public final class Estatisticas {
         return total;
     }
 
-    /** Gols (ou sets, no voleibol) contra. */
     public static int sofridos(Equipe equipe, Collection<Partida> jogos) {
         int total = 0;
         for (Partida p : jogos) {
@@ -73,7 +64,6 @@ public final class Estatisticas {
         return marcados(equipe, jogos) - sofridos(equipe, jogos);
     }
 
-    /** Pontos de rali a favor, somando as parciais dos sets (voleibol). */
     public static int pontosNosSetsPro(Equipe equipe, Collection<Partida> jogos) {
         int total = 0;
         for (Partida p : jogos) {
@@ -84,7 +74,6 @@ public final class Estatisticas {
         return total;
     }
 
-    /** Pontos de rali contra, somando as parciais dos sets (voleibol). */
     public static int pontosNosSetsContra(Equipe equipe, Collection<Partida> jogos) {
         int total = 0;
         for (Partida p : jogos) {
@@ -125,7 +114,6 @@ public final class Estatisticas {
         return total;
     }
 
-    /** Pontos na tabela, pela regra de pontuação informada. */
     public static int pontos(Equipe equipe, Collection<Partida> jogos, RegraDePontuacao regra) {
         int total = 0;
         for (Partida p : jogos) {

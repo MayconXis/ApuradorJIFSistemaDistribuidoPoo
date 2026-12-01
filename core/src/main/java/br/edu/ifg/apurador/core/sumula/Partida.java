@@ -1,14 +1,5 @@
 package br.edu.ifg.apurador.core.sumula;
 
-/**
- * Um jogo entre duas equipes, com o que o regulamento usa para classificar:
- * placar, indicador de WO e ocorrências disciplinares. Imutável.
- *
- * O construtor é private. A partida nasce por um dos métodos de fábrica:
- * jogada(...) para o jogo disputado e porWO(...) para a vitória por ausência.
- * Uma partida por WO não guarda placar: ele é calculado pela modalidade
- * (veja Modalidade.placarDeWO) e anexado com comPlacar(...).
- */
 public final class Partida {
 
     private final String id;
@@ -43,7 +34,6 @@ public final class Partida {
         return new Partida(id, mandante, visitante, placar, false, null, disciplina);
     }
 
-    /** Sobrecarga para a partida sem cartões nem sanções. */
     public static Partida jogada(String id, Equipe mandante, Equipe visitante, Placar placar) {
         return jogada(id, mandante, visitante, placar, Disciplina.semOcorrencias());
     }
@@ -55,7 +45,6 @@ public final class Partida {
         return new Partida(id, mandante, visitante, null, true, ausente, Disciplina.semOcorrencias());
     }
 
-    /** Cópia desta partida com o placar informado. Usada para anexar o placar do WO. */
     public Partida comPlacar(Placar placarEfetivo) {
         return new Partida(id, mandante, visitante, placarEfetivo, wo, ausente, disciplina);
     }

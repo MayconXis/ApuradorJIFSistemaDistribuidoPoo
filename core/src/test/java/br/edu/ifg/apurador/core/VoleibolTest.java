@@ -22,7 +22,6 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** TU-03. Voleibol: pontos por placar em sets, WO, validação e averages (RN-11 a RN-14, SUP-03). */
 @DisplayName("TU-03 Voleibol: pontos por sets, WO, validação e averages")
 class VoleibolTest {
 
@@ -97,7 +96,6 @@ class VoleibolTest {
 
         List<Posicao> classificacao = classificador.classificar(chave, voleibol);
 
-        // Vitórias: 1 cada. Sets: 2 a 2 cada. Pontos: A 96/90, B 90/70, C 70/96.
         assertEquals(Arrays.asList("B", "A", "C"), ordem(classificacao));
         assertEquals(Arrays.asList("Pontos average", "Pontos average", "Pontos average"), criterios(classificacao));
     }
@@ -107,7 +105,6 @@ class VoleibolTest {
     void averageSemDivisaoPorZero() {
         Equipe d = new Equipe("D");
         SetsAverage criterio = new SetsAverage();
-        // A: 4 sets a 1. B: 4 sets a 2. C: 2 sets a 0. D: 4 sets a 0.
         List<Partida> jogos = Arrays.asList(
                 sets(a, new Equipe("X1"), 25, 0, 25, 0),
                 sets(a, new Equipe("X2"), 25, 0, 0, 25, 15, 0),

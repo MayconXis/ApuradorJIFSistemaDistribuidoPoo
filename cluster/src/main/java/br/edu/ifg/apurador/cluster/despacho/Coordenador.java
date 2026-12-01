@@ -12,20 +12,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * O Dispatcher. Junta os dois algoritmos do grupo:
- * - balanceamento: pergunta ao anel quem é o dono da chave e publica a tarefa
- *   na fila desse worker;
- * - tolerância a falhas, parte 2: quando o detector declara um worker morto,
- *   tira o worker do anel, reatribui as chaves dele e reenvia as tarefas das
- *   chaves que ainda têm eventos pendentes.
- *
- * Esta classe é Java puro. O Spring só chama os métodos dela: o controlador REST
- * chama despachar e receberHeartbeat, e um agendador chama verificarFalhas e
- * varrerPendentes.
- *
- * Os métodos são synchronized porque são chamados por várias threads.
- */
 public class Coordenador {
 
     private static final int MAXIMO_DE_MUDANCAS = 30;
@@ -44,13 +30,6 @@ public class Coordenador {
         this.pendencias = pendencias;
     }
 
-    /**
-     * Envia ao dono da chave o aviso de que ela tem eventos pendentes.
-     *
-     * @return o worker que recebeu a tarefa, ou null se não foi possível publicar
-     *         (nenhum worker vivo ou falha no middleware). Nesse caso o evento
-     *         continua pendente no banco e a varredura tenta de novo.
-     */
     public synchronized String despachar(String chaveId, String motivo) {
         String dono = anel.donoDe(chaveId);
         if (dono == null) {
@@ -65,10 +44,6 @@ public class Coordenador {
         }
     }
 
-    /**
-     * Recebe o heartbeat de um worker. Se o worker é novo ou estava morto,
-     * ele entra no anel e passa a receber chaves.
-     */
     public synchronized void receberHeartbeat(String worker) {
         Transicao transicao = detector.registrarHeartbeat(worker);
         if (transicao == null || anel.workers().contains(worker)) {
@@ -84,11 +59,6 @@ public class Coordenador {
         reenviarPendentes(movidas);
     }
 
-    /**
-     * Pergunta ao detector quem mudou de estado. Para cada worker declarado morto,
-     * tira o worker do anel, reatribui as chaves dele e reenvia as pendentes.
-     * Deve ser chamado em intervalo fixo.
-     */
     public synchronized List<Transicao> verificarFalhas() {
         List<Transicao> transicoes = detector.verificar();
         for (Transicao transicao : transicoes) {
@@ -103,13 +73,6 @@ public class Coordenador {
         return transicoes;
     }
 
-    /**
-     * Rede de segurança: reenvia a tarefa das chaves com evento pendente há mais
-     * tempo que o informado. Cobre a mensagem que se perdeu, a publicação que
-     * falhou e o período em que não havia worker vivo.
-     *
-     * @return quantas tarefas foram reenviadas
-     */
     public synchronized int varrerPendentes(long idadeMinimaMs) {
         int reenviadas = 0;
         for (String chave : pendencias.chavesComPendentes(idadeMinimaMs)) {
@@ -120,12 +83,10 @@ public class Coordenador {
         return reenviadas;
     }
 
-    /** Avisa o Dispatcher de que uma chave foi cadastrada, para ela já ganhar um dono. */
     public synchronized String registrarChave(String chaveId) {
         return anel.donoDe(chaveId);
     }
 
-    /** Retrato do cluster para o painel. */
     public synchronized VisaoDoCluster visao() {
         List<VisaoDoWorker> workers = new ArrayList<>();
         for (Map.Entry<String, EstadoDoWorker> entrada : detector.estados().entrySet()) {

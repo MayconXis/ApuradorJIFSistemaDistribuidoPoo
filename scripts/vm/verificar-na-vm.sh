@@ -1,17 +1,4 @@
 #!/bin/bash
-# Roda DENTRO da VM. Faz duas verificações que a medição principal deixou em aberto.
-#
-# A) O atraso do Chaos Mesh (TF-02 e TF-02b) chegou ao tráfego de verdade?
-#    O worker fala com o RabbitMQ e com o Dispatcher pelo nome do Service (um IP virtual). O NetworkChaos
-#    dos manifestos mira o IP dos pods. Se o filtro do Chaos Mesh só casa com o IP do pod, o atraso não
-#    pega no tráfego que passa pelo Service. Aqui medimos o tempo de conexão TCP a partir de cada worker,
-#    antes e durante o atraso, pelo Service e direto no IP do pod. Também testamos uma variante que mira
-#    o IP do Service (externalTargets).
-# B) O p95 alto do TC-01 da primeira rodada se repete? Duas rodadas seguidas, sem falha, com amostras de
-#    CPU e memória dos pods e a checagem de alarmes do RabbitMQ.
-#
-# Quem chama é scripts/k3s-verificar.sh. Dura uns 6 a 8 minutos. Nada aqui é calculado à mão:
-# os números são as saídas cruas dos comandos, gravadas em carga/resultados/$PASTA/.
 set -uo pipefail
 cd "$(dirname "$0")/../.." || exit 1
 export KUBECONFIG=${KUBECONFIG:-$HOME/.kube/config}
@@ -40,17 +27,11 @@ esperar_cluster_pronto() {
     return 1
 }
 
-# ---------------------------------------------------------------------------------------------
-# Parte A
-# ---------------------------------------------------------------------------------------------
-# Milissegundos de uma conexão TCP aberta de dentro do pod $1 para $2:$3. Inclui o tempo de subir um
-# bash filho (algumas dezenas de ms), o que não atrapalha: o atraso testado é de 300 ms ou 2500 ms.
 conectar_ms() {
-    # shellcheck disable=SC2016  # as aspas simples são de propósito: a expansão acontece dentro do pod
     $K exec "$1" -- bash -c 's=$(date +%s%N); if timeout 6 bash -c "echo > /dev/tcp/$0/$1" 2>/dev/null; then e=$(date +%s%N); echo $(( (e-s)/1000000 )); else echo erro; fi' "$2" "$3" 2>/dev/null || echo erro
 }
 
-medir_rodada() {   # $1 = rótulo. Uma linha por worker e alvo, com 3 amostras em ms.
+medir_rodada() {
     local rot=$1 w alvo nome host porta amostras
     for w in $WORKERS; do
         for alvo in "dispatcher-service dispatcher 8080" "dispatcher-ip $IP_D 8080" "rabbitmq-service rabbitmq 5672" "rabbitmq-ip $IP_R 5672"; do
@@ -62,8 +43,7 @@ medir_rodada() {   # $1 = rótulo. Uma linha por worker e alvo, com 3 amostras e
     done
 }
 
-# Maior silêncio de heartbeat que o Dispatcher viu de cada worker em 12 s, e os estados por que passaram.
-silencio_do_heartbeat() {   # $1 = rótulo
+silencio_do_heartbeat() {
     python3 - "$BASE" "$1" <<'PY'
 import json, sys, time, urllib.request
 base, rot = sys.argv[1], sys.argv[2]
@@ -84,12 +64,12 @@ print(rot + "; silêncio máximo do heartbeat (ms): " + ", ".join(
 PY
 }
 
-aplicar() {   # $1 = arquivo yaml
+aplicar() {
     kubectl apply -f "$1" >/dev/null
-    sleep 6   # o Chaos Mesh leva alguns segundos para instalar a regra de tráfego em cada pod
+    sleep 6
 }
 
-remover() {   # $1 = arquivo yaml
+remover() {
     kubectl delete -f "$1" --ignore-not-found >/dev/null
     sleep 6
 }
@@ -111,7 +91,6 @@ parte_a() {
 
     awk -v dir="$tmp" 'BEGIN{n=0} /^---[[:space:]]*$/ {n++; next} {print > (dir "/parte-" n ".yaml")}' chaos/atrasar-mensagens.yaml
 
-    # Variantes que miram o IP do Service em vez do IP do pod.
     cat > "$tmp/variante-rabbit.yaml" <<EOF
 apiVersion: chaos-mesh.org/v1alpha1
 kind: NetworkChaos
@@ -187,9 +166,6 @@ EOF
     rm -rf "$tmp"
 }
 
-# ---------------------------------------------------------------------------------------------
-# Parte B
-# ---------------------------------------------------------------------------------------------
 parte_b() {
     log "Parte B: o TC-01 sem falha, duas vezes seguidas"
     local n amostrador

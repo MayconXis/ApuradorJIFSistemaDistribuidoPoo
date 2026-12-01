@@ -1,13 +1,5 @@
 package br.edu.ifg.apurador.core.desempate;
 
-/**
- * Parte comum dos critérios numéricos: nome, faixa de equipes empatadas em que o
- * critério vale e se ele olha só os jogos entre as empatadas.
- *
- * Classe abstrata que implementa a interface pela metade: resolve nome(),
- * aplicavelA() e restritoAosEmpatados(), e deixa comparar() para as subclasses.
- * O construtor é protected porque só as subclasses o usam.
- */
 public abstract class CriterioBase implements CriterioDesempate {
 
     public static final int SEM_LIMITE = Integer.MAX_VALUE;
@@ -42,17 +34,14 @@ public abstract class CriterioBase implements CriterioDesempate {
         return restrito;
     }
 
-    /** Monta o nome do critério conforme o escopo dos jogos. */
     protected static String rotulo(String base, boolean restrito) {
         return restrito ? base + " no confronto direto" : base;
     }
 
-    /** Quem tem o maior valor fica na frente. */
     protected static int maiorNaFrente(int valorA, int valorB) {
         return Integer.compare(valorB, valorA);
     }
 
-    /** Quem tem o menor valor fica na frente. */
     protected static int menorNaFrente(int valorA, int valorB) {
         return Integer.compare(valorA, valorB);
     }

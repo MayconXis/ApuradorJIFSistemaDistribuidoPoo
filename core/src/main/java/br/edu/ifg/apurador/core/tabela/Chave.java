@@ -12,11 +12,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Uma chave da fase classificatória: equipes que jogam entre si em rodízio simples
- * (Arts. 28 e 29). Guarda as partidas em um ArrayList e uma Campanha por Equipe
- * em um Map.
- */
 public class Chave {
 
     private final String nome;
@@ -44,10 +39,6 @@ public class Chave {
         }
     }
 
-    /**
-     * Registra uma partida e atualiza a campanha das duas equipes.
-     * Em rodízio simples, cada par de equipes joga uma vez só.
-     */
     public void registrar(Partida partida) {
         if (!campanhas.containsKey(partida.getMandante()) || !campanhas.containsKey(partida.getVisitante())) {
             throw new IllegalArgumentException("A partida " + partida.getId() + " tem equipe que não é da chave.");
@@ -73,19 +64,10 @@ public class Chave {
         }
     }
 
-    /**
-     * Sobrecarga para o WO: recebe só quem venceu e quem não compareceu.
-     * O placar é calculado pela modalidade.
-     */
     public void registrar(String idDaPartida, Equipe vencedor, Equipe ausente) {
         registrar(Partida.porWO(idDaPartida, vencedor, ausente, Lado.VISITANTE));
     }
 
-    /**
-     * Partidas com o placar que vale para a classificação. A partida por WO sai
-     * com o placar calculado agora pela modalidade. No futsal e no handebol esse
-     * placar depende dos outros jogos da chave, então é recalculado a cada chamada.
-     */
     public List<Partida> partidasEfetivas() {
         List<Partida> efetivas = new ArrayList<>();
         for (Partida partida : partidas) {
@@ -106,7 +88,6 @@ public class Chave {
         return campanha;
     }
 
-    /** Lista só de leitura: quem recebe não consegue incluir nem remover partidas. */
     public List<Partida> getPartidas() {
         return Collections.unmodifiableList(partidas);
     }

@@ -16,10 +16,6 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/**
- * TU-01. Teste obrigatório do domínio: o empate triplo na Chave A do futsal.
- * Requisitos: RF-05, RF-06, RF-07. Regras: RN-03, RN-05, RN-06. Suposição: SUP-01.
- */
 @DisplayName("TU-01 Empate triplo no futsal (RF-05, RF-06, RF-07, SUP-01)")
 class FutsalEmpateTriploTest {
 

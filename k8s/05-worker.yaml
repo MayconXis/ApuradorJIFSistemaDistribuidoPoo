@@ -1,5 +1,3 @@
-# Workers. StatefulSet para que cada pod tenha um nome estável (worker-0, worker-1,
-# worker-2). Esse nome é o identificador do worker no anel e o nome da fila dele.
 apiVersion: v1
 kind: Service
 metadata:

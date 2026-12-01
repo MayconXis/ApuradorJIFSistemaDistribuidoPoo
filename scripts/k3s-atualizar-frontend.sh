@@ -1,12 +1,4 @@
 #!/bin/bash
-# Troca só a interface (imagem do frontend) no k3s da VM, sem mexer em Dispatcher, workers, RabbitMQ nem PostgreSQL.
-# Serve para levar para o k3s uma mudança que foi só de tela (HTML, CSS, logo), sem derrubar o cluster.
-#
-# Uso, a partir da raiz do repositório (a pasta apurador-jif), com a VM já criada:
-#   bash scripts/k3s-atualizar-frontend.sh
-#
-# O Docker Desktop precisa estar aberto, porque ele gera a imagem. Se o `medir` ainda está rodando, espere acabar.
-# Variável opcional: VM_NOME (apurador). Compatível com o bash 3.2 que vem no macOS.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -32,10 +24,8 @@ echo "== Imagem da interface (Docker Desktop) =="
 mkdir -p "$TMP"
 PROV=""
 if docker build --help 2>/dev/null | grep -q -- '--provenance'; then
-    # Mesmo motivo do k3s-no-mac.sh: sem o atestado extra, o containerd do k3s importa sem reclamar.
     PROV="--provenance=false"
 fi
-# shellcheck disable=SC2086
 docker build $PROV -f docker/Dockerfile.frontend -t apurador/frontend:$VERSAO .
 docker save apurador/frontend:$VERSAO -o "$TMP/frontend.tar"
 ls -lh "$TMP/frontend.tar"

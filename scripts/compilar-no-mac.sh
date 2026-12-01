@@ -1,20 +1,4 @@
 #!/bin/bash
-# Compila o projeto inteiro com Maven em um Mac e roda os testes.
-#
-# Uso, no Terminal:
-#   bash ~/Documents/ApuradorJifEntrega/apurador-jif/scripts/compilar-no-mac.sh
-#
-# O que este script faz:
-#   1. procura um JDK 21 ou mais novo (se não achar, baixa o Temurin 21 para dentro da pasta);
-#   2. baixa o Maven 3.9.9 para _fora-da-entrega/_maven-offline (não instala nada no sistema);
-#   3. baixa as bibliotecas do projeto para _fora-da-entrega/_maven-offline/m2;
-#   4. compila os módulos e roda os testes (o TI-02 só roda se houver Docker);
-#   5. grava a saída em _fora-da-entrega/_logs e empacota as bibliotecas em _fora-da-entrega/_pacotes/maven-offline.tar,
-#      para o build poder ser repetido em uma máquina sem acesso ao Maven Central.
-#
-# Tudo o que o script baixa ou grava fica em ApuradorJifEntrega/_fora-da-entrega, que não faz parte
-# da entrega. Nada é alterado fora da pasta ApuradorJifEntrega.
-
 set -u
 RAIZ="$(cd "$(dirname "$0")/.." && pwd)"
 ENTREGA="$(cd "$RAIZ/.." && pwd)"
@@ -48,7 +32,6 @@ usar_se_servir() {
 
 achar_jdk() {
     usar_se_servir "${JAVA_HOME:-}" && return 0
-    # O /usr/libexec/java_home só informa; ele não abre a janela de instalação do macOS.
     local h
     h="$(/usr/libexec/java_home -F -v 21+ 2>/dev/null || true)"
     usar_se_servir "$h" && return 0
@@ -59,8 +42,6 @@ achar_jdk() {
     for d in "$OFF"/jdk/*/Contents/Home; do
         usar_se_servir "$d" && return 0
     done
-    # O /usr/bin/java do macOS é só um atalho: sem JDK instalado, ele abre uma janela
-    # pedindo para instalar o Java e fica parado. Por isso ele não é usado aqui.
     return 1
 }
 
@@ -114,8 +95,6 @@ $MVN -v
 
 echo
 echo "== 3. Bibliotecas (projeto de aquecimento) =="
-# Um projeto mínimo com as mesmas dependências e os mesmos plugins do Apurador.
-# Ele garante que tudo fique baixado mesmo que algum módulo ainda não compile.
 AQ="$OFF/aquecimento"
 mkdir -p "$AQ/src/main/java/aq" "$AQ/src/test/java/aq"
 cat > "$AQ/pom.xml" <<'POM'

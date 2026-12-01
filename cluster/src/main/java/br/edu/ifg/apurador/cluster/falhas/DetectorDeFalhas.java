@@ -7,25 +7,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
-/**
- * Algoritmo de tolerância a falhas do grupo, parte 1: detector por heartbeat com
- * tempo limite.
- *
- * Cada worker envia um heartbeat em intervalo fixo. O detector guarda o instante
- * do último heartbeat de cada um. Quando verificar() é chamado:
- * - silêncio maior que o limite de suspeita: o worker passa a SUSPEITO;
- * - silêncio maior que o tempo limite: o worker passa a MORTO.
- * Um heartbeat novo traz o worker de volta a VIVO.
- *
- * O detector só observa e avisa. Quem reage (tira do anel, reatribui as chaves)
- * é o Coordenador.
- *
- * Este detector pode errar: um worker lento ou com a rede atrasada pode ser
- * declarado morto sem ter caído (falso positivo). Tempo limite curto detecta
- * antes e erra mais. Tempo limite longo erra menos e demora a recuperar.
- * O sistema continua correto mesmo com o erro, porque a aplicação dos eventos
- * é idempotente e trava a chave no banco.
- */
 public class DetectorDeFalhas {
 
     private final Relogio relogio;
@@ -43,11 +24,6 @@ public class DetectorDeFalhas {
         this.tempoLimiteMs = tempoLimiteMs;
     }
 
-    /**
-     * Registra um heartbeat.
-     *
-     * @return a transição para VIVO, se o worker é novo ou estava suspeito ou morto. Null se ele já estava vivo.
-     */
     public synchronized Transicao registrarHeartbeat(String worker) {
         long agora = relogio.agora();
         ultimoHeartbeat.put(worker, agora);
@@ -58,7 +34,6 @@ public class DetectorDeFalhas {
         return new Transicao(worker, anterior, EstadoDoWorker.VIVO, agora);
     }
 
-    /** Compara o silêncio de cada worker com os limites e devolve quem mudou de estado. */
     public synchronized List<Transicao> verificar() {
         long agora = relogio.agora();
         List<Transicao> mudancas = new ArrayList<>();
@@ -83,12 +58,10 @@ public class DetectorDeFalhas {
         return mudancas;
     }
 
-    /** Estado do worker. Null se ele nunca mandou heartbeat. */
     public synchronized EstadoDoWorker estadoDe(String worker) {
         return estados.get(worker);
     }
 
-    /** Milissegundos desde o último heartbeat do worker. */
     public synchronized long silencioDe(String worker) {
         Long ultimo = ultimoHeartbeat.get(worker);
         return ultimo == null ? Long.MAX_VALUE : relogio.agora() - ultimo;

@@ -4,10 +4,8 @@ import br.edu.ifg.apurador.core.sumula.Equipe;
 import br.edu.ifg.apurador.core.sumula.Partida;
 import java.util.Collection;
 
-/** Maior número de vitórias. */
 public final class MaisVitorias extends CriterioBase {
 
-    /** Vale para qualquer empate e olha todos os jogos da chave. */
     public MaisVitorias() {
         this(2, SEM_LIMITE, false);
     }

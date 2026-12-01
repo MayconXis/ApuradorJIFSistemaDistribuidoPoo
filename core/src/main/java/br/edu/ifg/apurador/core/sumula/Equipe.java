@@ -1,10 +1,5 @@
 package br.edu.ifg.apurador.core.sumula;
 
-/**
- * Uma equipe da chave. O nome é final: depois de criada, a equipe não muda.
- * Duas equipes com o mesmo nome são a mesma equipe (equals e hashCode pelo nome),
- * o que permite usar Equipe como chave de Map.
- */
 public final class Equipe {
 
     private final String nome;

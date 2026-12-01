@@ -4,7 +4,6 @@ import br.edu.ifg.apurador.core.sumula.Equipe;
 import br.edu.ifg.apurador.core.sumula.Partida;
 import java.util.Collection;
 
-/** Gol average: gols marcados divididos por gols sofridos (handebol, Art. 67). */
 public final class GolAverage extends CriterioDeAverage {
 
     public GolAverage() {

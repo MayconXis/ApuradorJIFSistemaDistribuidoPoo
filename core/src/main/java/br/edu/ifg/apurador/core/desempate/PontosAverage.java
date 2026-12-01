@@ -4,7 +4,6 @@ import br.edu.ifg.apurador.core.sumula.Equipe;
 import br.edu.ifg.apurador.core.sumula.Partida;
 import java.util.Collection;
 
-/** Pontos average: pontos feitos nos sets divididos pelos pontos sofridos (voleibol, Art. 113). */
 public final class PontosAverage extends CriterioDeAverage {
 
     public PontosAverage() {

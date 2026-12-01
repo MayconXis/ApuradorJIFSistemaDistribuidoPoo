@@ -1,6 +1,5 @@
 package br.edu.ifg.apurador.cluster.falhas;
 
-/** Mudança de estado de um worker, percebida pelo detector. Imutável. */
 public final class Transicao {
 
     private final String worker;
@@ -19,7 +18,6 @@ public final class Transicao {
         return worker;
     }
 
-    /** Estado anterior. Null quando é o primeiro heartbeat do worker. */
     public EstadoDoWorker getDe() {
         return de;
     }

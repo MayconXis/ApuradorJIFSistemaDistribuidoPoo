@@ -19,7 +19,6 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** TU-04. Handebol: duas listas de critérios, confronto direto entre três e sanções (RN-07 a RN-10). */
 @DisplayName("TU-04 Handebol: lista de 2, lista de 3 ou mais e sanções")
 class HandebolTest {
 
@@ -52,7 +51,6 @@ class HandebolTest {
         List<Posicao> handebolFinal = classificador.classificar(noHandebol, handebol);
         List<Posicao> futsalFinal = classificador.classificar(noFutsal, new Futsal());
 
-        // Saldo igual (+2). A marcou 7 e sofreu 5. B marcou 5 e sofreu 3.
         assertEquals(Arrays.asList("B", "A", "C"), ordem(handebolFinal));
         assertEquals("Gols sofridos", handebolFinal.get(0).getCriterioDecisivo());
         assertEquals(Arrays.asList("A", "B", "C"), ordem(futsalFinal));
@@ -63,19 +61,15 @@ class HandebolTest {
     @DisplayName("RN-09: entre três, vale a tabela só com os jogos entre as empatadas (Art. 67, § 2º)")
     void empateTriploPeloSaldoNoConfrontoDireto() {
         Chave chave = new Chave("Chave B", handebol, Arrays.asList(a, b, c, d));
-        // Jogos entre as três empatadas: cada uma ganha um e perde um.
         chave.registrar(jogo(a, 25, 20, b));
         chave.registrar(jogo(b, 30, 20, c));
         chave.registrar(jogo(c, 22, 21, a));
-        // As três vencem D, com placares bem diferentes.
         chave.registrar(jogo(a, 40, 10, d));
         chave.registrar(jogo(b, 21, 20, d));
         chave.registrar(jogo(c, 35, 10, d));
 
         List<Posicao> classificacao = classificador.classificar(chave, handebol);
 
-        // Saldo só entre as três: B +5, A +4, C -9.
-        // Saldo em toda a fase daria outra ordem: A +34, C +16, B +6.
         assertEquals(Arrays.asList("B", "A", "C", "D"), ordem(classificacao));
         assertEquals(Arrays.asList("Saldo de gols no confronto direto", "Saldo de gols no confronto direto",
                 "Saldo de gols no confronto direto", "Pontos"), criterios(classificacao));

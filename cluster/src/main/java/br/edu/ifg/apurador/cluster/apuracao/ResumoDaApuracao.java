@@ -1,6 +1,5 @@
 package br.edu.ifg.apurador.cluster.apuracao;
 
-/** O que aconteceu ao processar uma chave. Imutável. */
 public final class ResumoDaApuracao {
 
     private final String chaveId;
@@ -31,7 +30,6 @@ public final class ResumoDaApuracao {
         return superados;
     }
 
-    /** True quando a mensagem não tinha nada a fazer: era repetida ou chegou atrasada. */
     public boolean nadaAFazer() {
         return aplicados + rejeitados + superados == 0;
     }

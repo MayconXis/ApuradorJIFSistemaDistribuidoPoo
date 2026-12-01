@@ -1,8 +1,3 @@
-# TF-01: mata um worker escolhido ao acaso, no meio do processamento.
-# Aplicar enquanto o TC-01 (carga/rajada-resultados.js) está rodando:
-#   kubectl apply -f chaos/matar-worker.yaml
-# Para repetir, apague e aplique de novo:
-#   kubectl delete -f chaos/matar-worker.yaml && kubectl apply -f chaos/matar-worker.yaml
 apiVersion: chaos-mesh.org/v1alpha1
 kind: PodChaos
 metadata:
@@ -11,7 +6,7 @@ metadata:
 spec:
   action: pod-kill
   mode: one
-  gracePeriod: 0            # sem desligamento educado: o processo some, como numa queda real
+  gracePeriod: 0
   selector:
     namespaces: [apurador]
     labelSelectors:

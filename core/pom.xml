@@ -14,7 +14,6 @@
     <description>Domínio de POO em Java puro: modalidades, critérios de desempate e classificador. Sem dependências além do JUnit nos testes.</description>
 
     <dependencies>
-        <!-- Nenhuma dependência de produção. Só o JUnit, para os testes. -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>

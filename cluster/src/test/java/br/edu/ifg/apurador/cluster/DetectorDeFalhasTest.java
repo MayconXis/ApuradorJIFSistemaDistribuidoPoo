@@ -14,7 +14,6 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** TA-02. Algoritmo de tolerância a falhas, parte 1: detector por heartbeat (RNF-06). */
 @DisplayName("TA-02 Tolerância a falhas: detector por heartbeat com tempo limite")
 class DetectorDeFalhasTest {
 
@@ -120,7 +119,7 @@ class DetectorDeFalhasTest {
     @DisplayName("Falso positivo: worker vivo com a rede atrasada é declarado morto e depois volta")
     void falsoPositivo() {
         detector.registrarHeartbeat("worker-lento");
-        relogio.avancar(6000); // o heartbeat atrasou 6 s, mas o worker não caiu
+        relogio.avancar(6000);
         assertEquals(EstadoDoWorker.MORTO, detector.verificar().get(0).getPara());
 
         Transicao volta = detector.registrarHeartbeat("worker-lento");

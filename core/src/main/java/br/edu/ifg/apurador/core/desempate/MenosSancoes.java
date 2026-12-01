@@ -4,10 +4,8 @@ import br.edu.ifg.apurador.core.sumula.Equipe;
 import br.edu.ifg.apurador.core.sumula.Partida;
 import java.util.Collection;
 
-/** Menor pontuação de sanções (handebol, Art. 67). */
 public final class MenosSancoes extends CriterioBase {
 
-    /** Vale para qualquer empate e olha todos os jogos da chave. */
     public MenosSancoes() {
         this(2, SEM_LIMITE, false);
     }

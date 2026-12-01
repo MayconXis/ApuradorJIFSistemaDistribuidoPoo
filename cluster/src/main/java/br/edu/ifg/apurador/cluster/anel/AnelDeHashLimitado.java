@@ -14,40 +14,14 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
-/**
- * Algoritmo de balanceamento do grupo: hash consistente com carga limitada.
- *
- * Ideia: workers e chaves ocupam posições em um anel de números. Cada worker
- * aparece em vários pontos (pontos virtuais), para a divisão ficar mais uniforme.
- * A chave vai ao primeiro worker que aparece adiante da posição dela. Se esse
- * worker já está no teto de carga, a chave pula para o seguinte.
- *
- * Teto de carga: teto = arredonda para cima ((1 + folga) x chaves / workers).
- * Com folga de 0,25, nenhum worker passa de 25% acima da média.
- *
- * Por que hash consistente e não round-robin: a mesma chave cai sempre no mesmo
- * worker, então os eventos dela são processados em ordem por um único processo.
- * Quando um worker sai, só as chaves dele mudam de dono.
- *
- * A técnica vem de Mirrokni, Thorup e Zadimoghaddam, "Consistent Hashing with
- * Bounded Loads" (SODA 2018). A implementação é nossa e não usa o plugin de hash
- * consistente do RabbitMQ nem o Spring Cloud LoadBalancer.
- *
- * A carga de um worker é a quantidade de chaves atribuídas a ele.
- * Todos os métodos públicos são synchronized: o anel é consultado pelas
- * requisições HTTP e alterado pelo detector de falhas ao mesmo tempo.
- */
 public class AnelDeHashLimitado {
 
     private final int pontosPorWorker;
     private final double folga;
 
-    /** Posição no anel -> worker dono daquele ponto virtual. */
     private final TreeMap<Long, String> anel = new TreeMap<>();
     private final Set<String> workers = new TreeSet<>();
-    /** Chave -> worker dono, na ordem em que as chaves chegaram. */
     private final Map<String, String> donos = new LinkedHashMap<>();
-    /** Chaves que chegaram quando não havia nenhum worker vivo. */
     private final Set<String> semDono = new LinkedHashSet<>();
     private final Map<String, Integer> cargas = new HashMap<>();
 
@@ -62,10 +36,6 @@ public class AnelDeHashLimitado {
         this.folga = folga;
     }
 
-    /**
-     * Dono da chave. Se a chave ainda não tem dono, escolhe um agora.
-     * Devolve null quando não há nenhum worker no anel: a chave fica aguardando.
-     */
     public synchronized String donoDe(String chave) {
         String dono = donos.get(chave);
         if (dono != null) {
@@ -82,21 +52,10 @@ public class AnelDeHashLimitado {
         return dono;
     }
 
-    /** Dono atual da chave, sem atribuir. Null se ela não tem dono. */
     public synchronized String donoAtual(String chave) {
         return donos.get(chave);
     }
 
-    /**
-     * Inclui um worker no anel.
-     *
-     * 1. O worker novo recebe as chaves que agora caem primeiro nele, até o teto.
-     * 2. Como a média por worker diminuiu, o teto diminuiu. Quem ficou acima do
-     *    teto novo passa adiante as chaves que recebeu por último.
-     * 3. As chaves que estavam sem dono são atribuídas.
-     *
-     * @return as chaves que mudaram de dono, com o dono novo
-     */
     public synchronized Map<String, String> adicionarWorker(String worker) {
         Map<String, String> movidas = new LinkedHashMap<>();
         if (!workers.add(worker)) {
@@ -135,12 +94,6 @@ public class AnelDeHashLimitado {
         return movidas;
     }
 
-    /**
-     * Retira um worker do anel e entrega as chaves dele aos próximos workers,
-     * respeitando o teto. As chaves dos outros workers não mudam de dono.
-     *
-     * @return as chaves que eram do worker, com o dono novo (null se não sobrou worker)
-     */
     public synchronized Map<String, String> removerWorker(String worker) {
         Map<String, String> movidas = new LinkedHashMap<>();
         if (!workers.remove(worker)) {
@@ -166,7 +119,6 @@ public class AnelDeHashLimitado {
         return movidas;
     }
 
-    /** Teto de carga para a quantidade atual de chaves e de workers. */
     public synchronized int teto() {
         return workers.isEmpty() ? 0 : tetoPara(donos.size(), workers.size());
     }
@@ -176,7 +128,6 @@ public class AnelDeHashLimitado {
         return carga == null ? 0 : carga;
     }
 
-    /** Chaves do worker, na ordem em que chegaram. */
     public synchronized List<String> chavesDe(String worker) {
         List<String> chaves = new ArrayList<>();
         for (Map.Entry<String, String> entrada : donos.entrySet()) {
@@ -207,21 +158,15 @@ public class AnelDeHashLimitado {
         return folga;
     }
 
-    /** teto = arredonda para cima ((1 + folga) x chaves / workers), no mínimo 1. */
     int tetoPara(int chaves, int qtdWorkers) {
         return Math.max(1, (int) Math.ceil((1.0 + folga) * chaves / qtdWorkers));
     }
 
-    /** Primeiro worker adiante da chave no anel, sem olhar a carga. */
     private String primeiroAdiante(String chave) {
         Map.Entry<Long, String> ponto = anel.ceilingEntry(hash(chave));
         return ponto != null ? ponto.getValue() : anel.firstEntry().getValue();
     }
 
-    /**
-     * Anda no anel a partir da posição da chave e devolve o primeiro worker com
-     * carga abaixo do teto. Sempre existe um: o teto nunca é menor que a média.
-     */
     private String procurar(String chave, int teto, String evitar) {
         long posicao = hash(chave);
         Set<String> vistos = new LinkedHashSet<>();
@@ -246,7 +191,6 @@ public class AnelDeHashLimitado {
         cargas.put(worker, cargaDe(worker) + 1);
     }
 
-    /** Posição no anel: os 8 primeiros bytes do MD5 do texto. O MD5 serve aqui só para espalhar bem. */
     static long hash(String texto) {
         try {
             byte[] resumo = MessageDigest.getInstance("MD5").digest(texto.getBytes(StandardCharsets.UTF_8));

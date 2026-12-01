@@ -2,7 +2,20 @@
 
 Duração prevista: 4 a 5 minutos, logo depois da lâmina 11. O momento principal é matar um worker na frente do painel do cluster e mostrar as chaves dele mudando de dono.
 
-**SUGESTÃO de papéis** (o grupo decide): Maria Eduarda opera a interface, Maycon digita os comandos no terminal, Felype narra o que acontece no painel.
+**Papéis** (combinado em 01/12/2026, depois da Ata 004): no bloco de POO, a Maria Eduarda fala e opera a interface sozinha (passos 2, 3 e 11). No bloco de SD, o Maycon digita os comandos no terminal (passos 4 e 6), o Felype narra o painel (1, 5, 7 e 9) e a Maria Eduarda, que não fala nas lâminas de SD, ajuda na interface (8 e 10). Se ela preferir não participar do bloco de SD, o Felype assume os passos 8 e 10.
+
+Os comandos, na ordem em que se digita (terminais abertos, testes e a parte do front-end), estão em `comandos-da-demonstracao.md`.
+
+## Dois blocos no mesmo dia
+
+O sistema sobe uma vez e serve aos dois blocos. O passo a passo abaixo se divide assim:
+
+| Bloco | Quando | Passos | Duração |
+|---|---|---|---|
+| POO | Depois da lâmina 8 do deck de POO | 2 e 3 (exemplo do empate triplo e classificação), 11 (retificação) e, se der tempo, o botão "Auditar esta chave" na aba Classificação | Cerca de 2 min |
+| SD | Depois da lâmina 11 do deck de SD | 1, 4, 5, 6, 7, 8, 9 e 10 | 3 a 4 min |
+
+**Versão curta para o bloco de SD**, se o tempo apertar: passos 1, 4, 6 e 7 (painel, criar as chaves, matar o worker, ver SUSPEITO e MORTO e as chaves mudando de dono) e o 10 ("Conferir agora"). O empate triplo e a retificação já foram mostrados no bloco de POO e não precisam se repetir. Se o sistema for apagado entre os blocos, rodem o passo 2 de novo antes do passo 8.
 
 ## Antes da aula (no dia, 15 minutos antes)
 

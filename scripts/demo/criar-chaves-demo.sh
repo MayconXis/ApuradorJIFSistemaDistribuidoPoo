@@ -1,6 +1,4 @@
 #!/bin/bash
-# Cria seis chaves para a demonstração, para o painel do cluster mostrar chaves em todos os workers.
-# Uso: BASE=http://<ip-do-nó> bash scripts/demo/criar-chaves-demo.sh   (padrão: http://localhost:4200)
 set -euo pipefail
 BASE=${BASE:-http://localhost:4200}
 criar() {

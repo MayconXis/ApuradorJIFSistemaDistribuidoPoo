@@ -8,17 +8,6 @@ import br.edu.ifg.apurador.core.modalidade.CatalogoDeModalidades;
 import br.edu.ifg.apurador.core.modalidade.Modalidade;
 import br.edu.ifg.apurador.core.sumula.Lado;
 
-/**
- * Caso de uso do Gateway: registrar um resultado.
- *
- * 1. Valida pela regra da modalidade (core).
- * 2. Grava o evento como PENDENTE no histórico. A partir daqui ele não se perde.
- * 3. Pede ao Coordenador que avise o worker dono da chave.
- *
- * A ordem importa: grava antes de publicar. Se a publicação falhar ou o Gateway
- * cair entre os passos 2 e 3, o evento já está no banco e a varredura de
- * pendentes o entrega depois.
- */
 public class RegistradorDeResultados {
 
     private final RegistroDeEventos registro;
@@ -32,7 +21,6 @@ public class RegistradorDeResultados {
         this.catalogo = catalogo;
     }
 
-    /** @throws ResultadoInvalidoException se o resultado não passa na validação */
     public Recibo registrar(EventoDeResultado enviado) {
         PartidaGravada partida = registro.partida(enviado.getPartidaId());
         if (partida == null) {

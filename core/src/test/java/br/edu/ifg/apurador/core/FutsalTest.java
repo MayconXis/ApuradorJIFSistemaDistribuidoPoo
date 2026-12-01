@@ -21,7 +21,6 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** TU-02. Futsal: pontuação, WO e desempate entre duas equipes (RN-03, RN-04, RN-05). */
 @DisplayName("TU-02 Futsal: pontuação, WO e desempate entre duas equipes")
 class FutsalTest {
 

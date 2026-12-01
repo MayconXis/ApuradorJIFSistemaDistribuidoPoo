@@ -1,7 +1,4 @@
 #!/bin/bash
-# Roda DENTRO da VM Ubuntu criada pelo Multipass. Instala o k3s, importa as imagens, implanta o
-# Apurador JIF, instala o k6 e o Chaos Mesh. Quem chama é scripts/k3s-no-mac.sh, no Mac.
-# Pode ser rodado de novo sem estragar nada.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 export KUBECONFIG=$HOME/.kube/config
@@ -22,7 +19,6 @@ kubectl get nodes | grep -qw Ready || { echo "ERRO: o nó do k3s não ficou Read
 kubectl get nodes -o wide
 
 echo "== 2. Módulos do kernel que o NetworkChaos usa (atraso de rede) =="
-# O kernel das imagens de nuvem do Ubuntu pode vir sem o netem. O pacote extra traz os módulos.
 sudo apt-get update -qq || true
 sudo apt-get install -y -qq "linux-modules-extra-$(uname -r)" >/dev/null 2>&1 \
     || echo "AVISO: não achei o pacote linux-modules-extra-$(uname -r). O TF-02 pode falhar se faltar o netem."

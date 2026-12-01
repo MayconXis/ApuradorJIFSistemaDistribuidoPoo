@@ -4,10 +4,8 @@ import br.edu.ifg.apurador.core.sumula.Equipe;
 import br.edu.ifg.apurador.core.sumula.Partida;
 import java.util.Collection;
 
-/** Menor número de gols sofridos. */
 public final class MenosSofridos extends CriterioBase {
 
-    /** Vale para qualquer empate e olha todos os jogos da chave. */
     public MenosSofridos() {
         this(2, SEM_LIMITE, false);
     }

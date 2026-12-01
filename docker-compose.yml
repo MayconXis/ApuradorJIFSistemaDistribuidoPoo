@@ -1,8 +1,3 @@
-# Sobe o sistema inteiro em uma máquina, sem k3s. Serve para desenvolver e para
-# ensaiar a demonstração. A implantação de referência é a do k3s (pasta k8s).
-#   docker compose up --build
-#   Interface: http://localhost:4200    RabbitMQ: http://localhost:15672 (guest/guest)
-
 x-java: &java
   restart: unless-stopped
   environment: &ambiente

@@ -8,7 +8,6 @@ import br.edu.ifg.apurador.core.tabela.Posicao;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Atalhos usados pelos testes do core. */
 final class Apoio {
 
     private static int sequencia = 0;
@@ -24,7 +23,6 @@ final class Apoio {
         return Partida.jogada(proximoId(), mandante, visitante, new Placar(golsMandante, golsVisitante), disciplina);
     }
 
-    /** Jogo de voleibol a partir das parciais: sets(a, b, 25, 20, 25, 18) é 2x0 para a. */
     static Partida sets(Equipe mandante, Equipe visitante, int... pontos) {
         int[][] parciais = new int[pontos.length / 2][2];
         for (int i = 0; i < parciais.length; i++) {
@@ -39,7 +37,6 @@ final class Apoio {
         return "J" + sequencia;
     }
 
-    /** Nomes das equipes na ordem da classificação. */
     static List<String> ordem(List<Posicao> classificacao) {
         List<String> nomes = new ArrayList<>();
         for (Posicao posicao : classificacao) {
@@ -48,7 +45,6 @@ final class Apoio {
         return nomes;
     }
 
-    /** Critério decisivo de cada posição, na ordem da classificação. */
     static List<String> criterios(List<Posicao> classificacao) {
         List<String> nomes = new ArrayList<>();
         for (Posicao posicao : classificacao) {

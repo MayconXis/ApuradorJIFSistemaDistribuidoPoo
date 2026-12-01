@@ -1,13 +1,5 @@
 package br.edu.ifg.apurador.core.sumula;
 
-/**
- * Ocorrências disciplinares de uma partida, por lado. Imutável.
- * Futsal usa cartões amarelos e vermelhos (Art. 62).
- * Handebol usa a pontuação de sanções (Art. 67): amarelo 1, exclusão de 2 minutos 2,
- * desqualificação pelo terceiro 2 minutos 6, desqualificação direta 10,
- * desqualificação com cartão azul 15.
- * Cada array tem duas posições: índice 0 para o mandante e 1 para o visitante.
- */
 public final class Disciplina {
 
     private final int[] amarelos;
@@ -22,18 +14,15 @@ public final class Disciplina {
         this.sancoes = new int[] {naoNegativo(sancoesMandante), naoNegativo(sancoesVisitante)};
     }
 
-    /** Partida sem cartões nem sanções. */
     public static Disciplina semOcorrencias() {
         return new Disciplina(0, 0, 0, 0, 0, 0);
     }
 
-    /** Atalho para o futsal: só cartões. */
     public static Disciplina cartoes(int amarelosMandante, int amarelosVisitante,
                                      int vermelhosMandante, int vermelhosVisitante) {
         return new Disciplina(amarelosMandante, amarelosVisitante, vermelhosMandante, vermelhosVisitante, 0, 0);
     }
 
-    /** Atalho para o handebol: só a pontuação de sanções. */
     public static Disciplina sancoes(int sancoesMandante, int sancoesVisitante) {
         return new Disciplina(0, 0, 0, 0, sancoesMandante, sancoesVisitante);
     }

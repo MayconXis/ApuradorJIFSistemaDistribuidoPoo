@@ -1,33 +1,16 @@
-// TC-01: rajada de resultados, com reenvios de propósito.
-//
-// HIPÓTESE (sem dado do JIF): os resultados chegam em rajada no fim das rodadas.
-// Este teste reproduz essa hipótese. Os limites (thresholds) são provisórios:
-// devem ser revistos depois da primeira execução, que serve de linha de base.
-//
-// Uso:
-//   k6 run -e BASE=http://localhost:8080 carga/rajada-resultados.js
-//   k6 run -e BASE=http://<ip-do-nó> -e CHAVES=40 -e TAXA=50 -e DURACAO=60s carga/rajada-resultados.js
-//
-// Ao final, o teste espera a fila esvaziar e confere no Gateway:
-//   perdidos  = eventos aceitos (202) que não aparecem no banco ou ficaram pendentes;
-//   duplicatas = eventos aplicados mais de uma vez + chaves cuja tabela diverge do histórico.
-
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 import exec from 'k6/execution';
 import { Counter, Trend } from 'k6/metrics';
 
 const BASE = __ENV.BASE || 'http://localhost:8080';
-const SAIDA = __ENV.SAIDA || 'carga/resultados';   // pasta dos arquivos de resultado
+const SAIDA = __ENV.SAIDA || 'carga/resultados';
 const CHAVES = parseInt(__ENV.CHAVES || '30');
-const TAXA = parseInt(__ENV.TAXA || '40');            // resultados por segundo
+const TAXA = parseInt(__ENV.TAXA || '40');
 const DURACAO = __ENV.DURACAO || '60s';
-const REPETIR = parseFloat(__ENV.REPETIR || '0.10');  // fração de reenvios do mesmo evento
+const REPETIR = parseFloat(__ENV.REPETIR || '0.10');
 const ESPERA_FINAL_S = parseInt(__ENV.ESPERA_FINAL_S || '120');
 const RODADA = __ENV.RODADA || String(Date.now());
-// Prefixo dos identificadores de chaves e de eventos. RODADA nomeia os arquivos de saída; ID_EXTRA (opcional)
-// entra só nos identificadores. Quem repete uma rodada com o mesmo nome (k3s-tf02, por exemplo) precisa de um
-// ID_EXTRA novo, senão os eventos já existem no banco, voltam como "novo=false" e a rajada quase não aplica nada.
 const ID = __ENV.ID_EXTRA ? `${RODADA}-${__ENV.ID_EXTRA}` : RODADA;
 const MODALIDADES = ['FUTSAL', 'HANDEBOL', 'VOLEIBOL'];
 const JSON_H = { headers: { 'Content-Type': 'application/json' } };
@@ -55,7 +38,6 @@ export const options = {
   setupTimeout: '120s',
   teardownTimeout: `${ESPERA_FINAL_S + 600}s`,
   thresholds: {
-    // Provisórios. A meta de consistência (zero perdidos, zero duplicatas) é verificada no teardown.
     'http_reqs{tipo:registro}': ['count>0'],
     'http_req_failed{tipo:registro}': ['rate<0.01'],
     'http_req_duration{tipo:registro}': ['p(95)<500'],
@@ -87,7 +69,7 @@ export function setup() {
   for (let i = 0; i < CHAVES; i++) {
     const modalidade = MODALIDADES[i % MODALIDADES.length];
     const equipes = [];
-    const n = 3 + (i % 3); // chaves de 3, 4 e 5 equipes
+    const n = 3 + (i % 3);
     for (let e = 0; e < n; e++) {
       equipes.push(`IF${String.fromCharCode(65 + e)}${i}`);
     }
@@ -106,7 +88,6 @@ export function setup() {
 export default function (dados) {
   const it = exec.scenario.iterationInTest;
   const repetir = it > 0 && Math.random() < REPETIR;
-  // O reenvio usa o identificador de uma iteração anterior: deve voltar com novo=false.
   const numero = repetir ? Math.floor(Math.random() * it) : it;
   const eventoId = `k6-${ID}-e${numero}`;
   const partida = dados.partidas[numero % dados.partidas.length];
@@ -121,7 +102,6 @@ export default function (dados) {
     aceitos.add(1);
   }
   if (!repetir && recibo.novo === false) {
-    // Um evento que não é reenvio deveria ser novo. Se não é, o identificador já existia de outra execução.
     jaExistiam.add(1);
   }
   if (repetir) {
@@ -133,7 +113,6 @@ export default function (dados) {
 }
 
 export function teardown(dados) {
-  // Espera a fila esvaziar: nenhum evento pendente.
   const inicio = Date.now();
   let k = null;
   while ((Date.now() - inicio) / 1000 < ESPERA_FINAL_S) {
@@ -145,9 +124,6 @@ export function teardown(dados) {
   }
   tempoAteAplicar.add(Date.now() - inicio);
 
-  // Confere evento por evento o que esta rodada enviou.
-  // No teardown o k6 não informa quantas iterações rodaram. Os identificadores vão de e0 até
-  // eN, então varremos até um teto folgado: os que não existem voltam 404 e não contam.
   const segundos = parseInt(DURACAO) * (DURACAO.endsWith('m') ? 60 : 1);
   const total = Math.ceil(TAXA * segundos * 1.2) + 50;
   let achados = 0;
@@ -157,9 +133,6 @@ export function teardown(dados) {
     const url = `${BASE}/api/eventos/k6-${ID}-e${i}`;
     const opcoes = { tags: { tipo: 'conferencia' }, timeout: '10s', responseCallback: http.expectedStatuses(200, 404) };
     let r = http.get(url, opcoes);
-    // Status 0 é erro de rede ou timeout: a pergunta ficou sem resposta e isso não prova que o evento sumiu.
-    // Na medição k3s-tf03 uma consulta travou durante um soluço do Gateway e foi contada como evento perdido.
-    // Agora o k6 pergunta de novo, até 3 vezes, e só então desiste (e conta à parte).
     for (let tentativa = 1; tentativa < 4 && r.status === 0; tentativa++) {
       sleep(2);
       r = http.get(url, opcoes);

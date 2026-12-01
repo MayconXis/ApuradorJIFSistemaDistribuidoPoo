@@ -16,8 +16,6 @@ Cada diagrama tem o arquivo-fonte (`.drawio`) e a imagem renderizada (`.png`). P
 | 8 | Estados da partida | `08-estados-partida.drawio` | complemento | Modelo da equipe, o regulamento não define estados |
 | 9 | Classes do cluster | `09-classes-cluster.drawio` | Lição 3 | Os dois algoritmos, o coordenador, o aplicador e as interfaces com mais de uma implementação (Fase 2) |
 
-A pasta `plantuml/` guarda a primeira versão dos mesmos diagramas em texto (PlantUML). Ela não é mais a referência e pode ser apagada.
-
 ## 1. Casos de uso
 
 ![Casos de uso](01-casos-de-uso.png)

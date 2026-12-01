@@ -12,18 +12,12 @@ import br.edu.ifg.apurador.core.desempate.Sorteio;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Futsal. Pontuação e WO no Art. 61, desempate no Art. 62. */
 public class Futsal extends ModalidadeDeGols {
 
     public Futsal() {
         super("Futsal");
     }
 
-    /**
-     * Art. 62, § 1º: lista para duas equipes.
-     * Art. 62, § 2º: entre três ou mais, a mesma lista sem o confronto direto.
-     * Por isso só o ConfrontoDireto tem a faixa limitada a duas equipes.
-     */
     @Override
     public List<CriterioDesempate> criterios() {
         List<CriterioDesempate> lista = new ArrayList<>();

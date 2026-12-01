@@ -1,6 +1,3 @@
-# Gateway e Dispatcher. Uma réplica só, porque o anel fica em memória.
-# Recreate: na troca de versão, o pod antigo sai antes de o novo entrar,
-# para nunca existirem dois anéis ao mesmo tempo.
 apiVersion: v1
 kind: Service
 metadata:

@@ -1,17 +1,3 @@
-"""
-Verifica, em um RabbitMQ e um PostgreSQL de verdade, os quatro comportamentos
-da infraestrutura em que o projeto se apoia. Não testa o código Java: testa
-as garantias que o código Java assume.
-
-  V1. RabbitMQ: mensagem não confirmada volta para a fila quando o consumidor cai.
-  V2. RabbitMQ: fila quórum com limite de entregas manda a mensagem para a DLQ.
-  V3. PostgreSQL: SELECT ... FOR UPDATE na linha da chave faz a segunda transação esperar.
-  V4. PostgreSQL: evento_id repetido é recusado pela restrição UNIQUE.
-
-Uso:
-  pip install pika psycopg2-binary
-  python3 verificar_infra.py   (com RabbitMQ em localhost:5672 e o banco do schema.sql em localhost:5432)
-"""
 import os
 import sys
 import threading
@@ -46,13 +32,11 @@ def v1_reentrega_sem_ack():
     canal.basic_publish("", "verif.v1", b"chave-A", pika.BasicProperties(delivery_mode=2))
     conexao.close()
 
-    # Consumidor 1 recebe e cai sem confirmar.
     conexao, canal = canal_novo()
     metodo, _, corpo = canal.basic_get("verif.v1", auto_ack=False)
     primeira = (metodo is not None, metodo.redelivered if metodo else None, corpo)
     conexao.close()
 
-    # Consumidor 2 recebe a mesma mensagem, marcada como reentregue.
     time.sleep(0.5)
     conexao, canal = canal_novo()
     metodo, _, corpo = canal.basic_get("verif.v1", auto_ack=False)
@@ -118,7 +102,7 @@ def v3_trava_da_chave():
         c.execute("SELECT id FROM chave WHERE id = 'verif-trava' FOR UPDATE")
         outra = threading.Thread(target=segunda_transacao)
         outra.start()
-        time.sleep(1.5)  # a primeira transação segura a trava por 1,5 s
+        time.sleep(1.5)
         primeira.commit()
     outra.join()
     primeira.close()
@@ -157,7 +141,7 @@ if __name__ == "__main__":
     for verificacao in (v1_reentrega_sem_ack, v2_limite_de_entregas_e_dlq, v3_trava_da_chave, v4_evento_repetido):
         try:
             verificacao()
-        except Exception as erro:  # registra e segue para a próxima
+        except Exception as erro:
             registrar(verificacao.__name__, False, repr(erro))
     print(f"{sum(resultados)} de {len(resultados)} verificações passaram")
     sys.exit(0 if all(resultados) else 1)

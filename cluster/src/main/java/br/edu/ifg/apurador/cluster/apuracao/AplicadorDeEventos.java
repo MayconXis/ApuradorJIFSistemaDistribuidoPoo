@@ -6,25 +6,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Algoritmo de tolerância a falhas do grupo, parte 3: reprocessamento idempotente.
- * É o que o worker faz quando recebe uma tarefa.
- *
- * Com a chave travada:
- * 1. lê os eventos PENDENTES da chave, em ordem de sequência;
- * 2. se não há nenhum, a mensagem era repetida: não faz nada;
- * 3. aplica cada evento à partida e marca como APLICADO;
- * 4. reconstrói a chave pelo histórico e recalcula a classificação com o core;
- * 5. grava as posições.
- * Tudo isso é confirmado junto. Se o worker cair no meio, o banco desfaz tudo e
- * os eventos continuam PENDENTES para o próximo worker.
- *
- * Por que isso é idempotente: o estado PENDENTE ou APLICADO de cada evento está
- * no banco, na mesma transação da tabela. Um evento já aplicado nunca é aplicado
- * de novo, não importa quantas vezes a mensagem chegue nem a qual worker.
- * E como a tabela é recalculada do histórico inteiro, os mesmos eventos dão
- * sempre a mesma Posicao.
- */
 public class AplicadorDeEventos {
 
     private final HistoricoDaChave historico;

@@ -19,7 +19,6 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** TU-05. Comportamento geral do Classificador (RF-05, RF-07, RF-08, RNF-03, SUP-06). */
 @DisplayName("TU-05 Classificador: critério decisivo, sorteio pendente e determinismo")
 class ClassificadorTest {
 

@@ -4,7 +4,7 @@ Trabalho final de Programação Orientada a Objetos e de Sistemas Distribuídos.
 IFG Câmpus Inhumas, Engenharia de Software.
 Equipe: Maycon Douglas da Silva, Felype de Moura Lino e Silva, Maria Eduarda Mendonça Fernandes.
 
-O documento principal de requisitos é `documento-de-requisitos.odt`, que segue o modelo da disciplina de Análise e Projeto de Sistemas (domínio, objetivos, atas, protótipo, artefatos RIHM, RIHW, RISW, RnF e RFn, casos de uso documentados e diagramas).
+O documento principal de requisitos é `documento-de-requisitos.odt`, que segue o modelo da disciplina de Análise e Projeto de Sistemas (domínio, objetivos, atas, artefatos RIHM, RISW, RnF e RFn, casos de uso documentados e diagrama de classes).
 
 Este arquivo complementa aquele documento com o que o modelo da disciplina não pede: as regras de negócio com o artigo do regulamento, as lacunas do regulamento, a prioridade MoSCoW e os critérios de aceitação em Gherkin. A estrutura segue a ISO/IEC/IEEE 29148.
 

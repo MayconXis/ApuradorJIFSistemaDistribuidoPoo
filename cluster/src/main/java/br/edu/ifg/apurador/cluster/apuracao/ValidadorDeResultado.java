@@ -2,14 +2,8 @@ package br.edu.ifg.apurador.cluster.apuracao;
 
 import br.edu.ifg.apurador.core.modalidade.Modalidade;
 
-/**
- * Confere um evento de resultado contra a partida e a regra da modalidade.
- * O Gateway usa antes de aceitar o envio (RF-03). O worker usa de novo antes de
- * aplicar, como segunda barreira.
- */
 public final class ValidadorDeResultado {
 
-    /** @return null se o evento é válido, ou o motivo da recusa */
     public String validar(EventoDeResultado evento, PartidaGravada partida, Modalidade modalidade) {
         if (partida == null) {
             return "A partida " + evento.getPartidaId() + " não existe.";

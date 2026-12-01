@@ -2,11 +2,6 @@ package br.edu.ifg.apurador.cluster.apuracao;
 
 import java.util.Objects;
 
-/**
- * Uma linha da classificação pronta para gravar e exibir: a Posicao do core
- * mais os números da campanha. Imutável, com equals: duas apurações dos mesmos
- * jogos produzem linhas iguais.
- */
 public final class LinhaDaTabela {
 
     private final int colocacao;
@@ -64,12 +59,10 @@ public final class LinhaDaTabela {
         return derrotas;
     }
 
-    /** Gols a favor. No voleibol, sets a favor. */
     public int getPro() {
         return pro;
     }
 
-    /** Gols contra. No voleibol, sets contra. */
     public int getContra() {
         return contra;
     }

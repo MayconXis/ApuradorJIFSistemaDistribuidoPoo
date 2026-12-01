@@ -4,7 +4,6 @@ import br.edu.ifg.apurador.cluster.falhas.EstadoDoWorker;
 import java.util.Collections;
 import java.util.List;
 
-/** Retrato de um worker para o painel do cluster. Imutável. */
 public final class VisaoDoWorker {
 
     private final String id;
@@ -27,7 +26,6 @@ public final class VisaoDoWorker {
         return estado;
     }
 
-    /** Milissegundos desde o último heartbeat. */
     public long getSilencioMs() {
         return silencioMs;
     }

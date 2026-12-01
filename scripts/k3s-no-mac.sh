@@ -1,18 +1,4 @@
 #!/bin/bash
-# Cria, no Mac, uma VM Ubuntu com o Multipass, instala o k3s dentro dela e implanta o Apurador JIF.
-# O Docker Desktop só gera as imagens. Quem roda o sistema é o k3s da VM.
-#
-# Uso, a partir da raiz do repositório (a pasta apurador-jif):
-#   bash scripts/k3s-no-mac.sh criar       cria a VM, instala o k3s, implanta o sistema e instala o Chaos Mesh (padrão)
-#   bash scripts/k3s-no-mac.sh medir       roda TC-01, TC-02, TF-01, TF-02, TF-03 dentro da VM e traz as saídas
-#   bash scripts/k3s-no-mac.sh ip          mostra o endereço da interface
-#   bash scripts/k3s-no-mac.sh pods        mostra os pods
-#   bash scripts/k3s-no-mac.sh atualizar   gera as imagens de novo e reinicia o sistema (depois de mudar código)
-#   bash scripts/k3s-no-mac.sh parar       desliga a VM, sem apagar nada
-#   bash scripts/k3s-no-mac.sh apagar      apaga a VM
-#
-# Variáveis opcionais: VM_NOME (apurador), VM_CPUS (4), VM_MEMORIA (8G), VM_DISCO (40G).
-# Compatível com o bash 3.2 que vem no macOS.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -49,14 +35,10 @@ construir_imagens() {
     mkdir -p "$TMP"
     PROV=""
     if docker build --help 2>/dev/null | grep -q -- '--provenance'; then
-        # Sem o atestado extra, o docker save sai com um manifesto só e o containerd do k3s importa sem reclamar.
         PROV="--provenance=false"
     fi
-    # shellcheck disable=SC2086
     docker build $PROV -f docker/Dockerfile.java --build-arg MODULO=dispatcher -t apurador/dispatcher:$VERSAO .
-    # shellcheck disable=SC2086
     docker build $PROV -f docker/Dockerfile.java --build-arg MODULO=worker -t apurador/worker:$VERSAO .
-    # shellcheck disable=SC2086
     docker build $PROV -f docker/Dockerfile.frontend -t apurador/frontend:$VERSAO .
     docker save apurador/dispatcher:$VERSAO apurador/worker:$VERSAO apurador/frontend:$VERSAO -o "$TMP/imagens.tar"
     ls -lh "$TMP/imagens.tar"

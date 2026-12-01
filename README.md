@@ -255,5 +255,4 @@ Medido no RabbitMQ 3.12: com limite N, a mensagem é entregue N + 1 vezes antes 
 | Matriz de rastreabilidade | `docs/00-requisitos/matriz-rastreabilidade.md` |
 | Plano de trabalho e de testes | `docs/00-requisitos/plano-de-trabalho.md` |
 | Diagramas (draw.io) | `docs/diagramas/` |
-| Proposta de solução | `docs/01-proposta/proposta-de-solucao.md` |
 | Saídas reais dos testes | `docs/03-relatorio/saida-dos-testes/` |

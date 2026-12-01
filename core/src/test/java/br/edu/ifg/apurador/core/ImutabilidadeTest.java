@@ -22,7 +22,6 @@ import java.util.Arrays;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** TU-06. Imutabilidade de Placar e Posicao e encapsulamento da Campanha. */
 @DisplayName("TU-06 Imutabilidade e encapsulamento")
 class ImutabilidadeTest {
 

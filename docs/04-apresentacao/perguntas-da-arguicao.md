@@ -2,7 +2,7 @@
 
 Respostas curtas, do jeito que dá para falar em voz alta. Todas batem com o código e com o relatório técnico. Onde a resposta depende de algo que ainda não foi medido, ela diz isso.
 
-Como a arguição é individual, todos precisam saber o básico de todas as partes. A coluna "Frente" segue a divisão sugerida no plano de trabalho (SUGESTÃO): infraestrutura e balanceamento com o Maycon, tolerância a falhas com o Felype, domínio e interface com a Maria Eduarda.
+Como a arguição é individual, todos precisam saber o básico de todas as partes. A "frente" no título de cada seção segue a divisão do plano de trabalho: infraestrutura, balanceamento e interface com o Maycon, tolerância a falhas e RabbitMQ no código com o Felype, domínio de POO e consultas da API com a Maria Eduarda.
 
 ## 1. Visão geral
 
@@ -55,6 +55,21 @@ Três equipes com 3 pontos. Com três empatadas, vale a lista sem confronto dire
 
 **E se a comissão do JIF discordar da leitura?**
 Troca uma linha: o retorno de `recomecaQuandoOEmpateDiminui`. O teste da outra leitura já existe.
+
+**Explique a arquitetura do core pelo diagrama.**
+Quatro pacotes, cada um com uma função. `sumula` tem os dados do jogo, todos imutáveis. `modalidade` tem as regras de cada esporte. `desempate` tem um critério por classe, todos atrás da interface `CriterioDesempate`. `tabela` tem a `Chave`, que registra os jogos, e o `Classificador`, que calcula a classificação conhecendo só a `Modalidade` e a interface do critério.
+
+**Por que o Voleibol não herda de ModalidadeDeGols?**
+Porque não tem o que herdar: o vôlei não tem empate, pontua pelos sets e o WO dele é fixo, 2 a 0 com 25 a 0. Herdar traria a pontuação 3, 1, 0 e o WO pelo maior placar, que estariam errados para ele.
+
+**Por que o Sorteio não herda de CriterioBase?**
+O `CriterioBase` guarda nome, faixa e escopo para os critérios que comparam estatísticas. O Sorteio não compara nada (o `comparar` dele devolve sempre zero, porque o sorteio é feito fora do sistema), então implementa a interface direto.
+
+**Por que a Chave não herda de nada, e a Campanha é separada?**
+Uma chave não é uma campanha: ela tem uma campanha por equipe. Isso é composição, um `Map<Equipe, Campanha>`. E a `Campanha` só muda pelo `registrar`, que é de pacote, então só a `Chave` atualiza os pontos.
+
+**Tem alguma classe que faz a mesma coisa que outra?**
+Não. As parecidas foram juntadas na classe mãe: futsal e handebol dividem a `ModalidadeDeGols`, e os três averages dividem a conta em `CriterioDeAverage`. Cada critério concreto escreve só o seu `comparar`.
 
 ## 3. Balanceamento (frente: Maycon)
 
@@ -123,7 +138,7 @@ O worker devolve para a fila. Depois do limite de entregas, o RabbitMQ manda par
 **Para que servem as probes do k3s, se vocês têm o detector?**
 A probe reinicia o pod que travou. O detector tira o worker do anel e reatribui as chaves. Uma complementa a outra.
 
-## 5. Middleware e infraestrutura (frente: Maycon)
+## 5. Middleware e infraestrutura (frentes: Maycon e Felype)
 
 **Por que RabbitMQ e não Kafka?**
 O RabbitMQ entrega o que precisamos com pouca operação: fila durável e replicada, ack manual, reentrega e DLQ. O Kafka é um log particionado, mais pesado de operar, e o histórico que ele daria já está no PostgreSQL.
@@ -152,7 +167,7 @@ Guarda o histórico de eventos, que permite reconstruir qualquer chave, e faz a 
 **Para que serve o Spring Boot aqui?**
 Spring AMQP para o RabbitMQ, Spring Data JPA para o banco e Actuator para as probes. Não usamos Spring Cloud LoadBalancer, Gateway nem Resilience4j no lugar dos algoritmos.
 
-## 6. Interface e API (frente: Maria Eduarda)
+## 6. Interface e API (frentes: Maycon e Maria Eduarda)
 
 **Como a tela se atualiza?**
 Polling a cada 2 segundos, mandando a versão que já tem. Se nada mudou, o Gateway responde 304 sem corpo.

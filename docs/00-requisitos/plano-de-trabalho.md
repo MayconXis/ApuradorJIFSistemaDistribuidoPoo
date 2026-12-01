@@ -2,70 +2,63 @@
 
 ## 1. Divisão do trabalho
 
-**Situação.** Divisão definida a pedido do Maycon, que deixou a escolha em aberto. Felype e Maria Eduarda ainda não confirmaram. O que já vale desde a Ata 003 é a fala do Maycon na apresentação: capa, infraestrutura e balanceamento. Se alguém quiser trocar uma parte, o critério é este: cada pessoa tem de conseguir explicar sozinha, na arguição, tudo o que está na sua coluna, e o revisor tem de conseguir explicar a parte do colega.
+Decidida na Ata 003 (frentes de trabalho) e na Ata 004 (fala das apresentações), no documento de requisitos. A fala foi ajustada em 01/12/2026, depois da Ata 004, e a tabela abaixo já traz o ajuste. O critério: cada pessoa explica sozinha, na arguição, tudo o que está na sua frente, e o revisor explica a parte do colega.
 
 ### 1.1 Visão geral
 
-| Pessoa | Frente | O que responde na arguição | Revisor | Lâminas (tempo) |
+| Pessoa | Frente | Revisor | Fala no bloco de POO | Fala no bloco de SD |
 |---|---|---|---|---|
-| Maycon Douglas da Silva | Infraestrutura e balanceamento | Por que k3s, RabbitMQ e uma fila por worker. Como o hash consistente com carga limitada distribui as chaves | Felype | 1, 7 e 8 (3 min 35 s) |
-| Felype de Moura Lino e Silva | Tolerância a falhas e integração | Como um worker morto é detectado, as chaves dele são reatribuídas e os eventos reprocessados sem perder nem duplicar | Maria Eduarda | 6, 9, 10 e 11 (4 min 30 s) |
-| Maria Eduarda Mendonça Fernandes | Domínio de POO, requisitos e interface | Como a classificação e o desempate são calculados, por que o empate triplo dá aquele resultado, como a interface usa a API | Maycon | 2, 3, 4 e 5 (4 min 20 s) |
+| Maycon Douglas da Silva | Infraestrutura, balanceamento e interface | Felype | Nenhuma | Lâminas 1, 2, 3, 5, 6 e 7 |
+| Felype de Moura Lino e Silva | Tolerância a falhas e integração | Maria Eduarda | Nenhuma | Lâminas 4, 8, 9, 10 e 11 |
+| Maria Eduarda Mendonça Fernandes | Domínio de POO, consultas e documentação | Maycon | Todas as lâminas (1 a 8), e opera a interface | Nenhuma, e ajuda na interface da demonstração |
 
-### 1.2 Maycon: infraestrutura e balanceamento
+### 1.2 Maycon: infraestrutura, balanceamento e interface
 
 | Item | O que fica com ele |
 |---|---|
-| Código | `cluster/` pacote `anel` (hash consistente com carga limitada), `dispatcher/` (Gateway e Dispatcher), `k8s/`, `docker/`, `docker-compose.yml`, `scripts/` (k3s no Mac) e `carga/` (k6) |
-| Testes | TA-01 (anel), TV-01 (garantias do RabbitMQ e do PostgreSQL), TC-01 e TC-02 (k6). TM-02: ele corrige o que o README errar |
-| Relatório | 3.2, 4 (linhas de middleware, VIM, filas e Dispatcher), 5, 8.3 e, na 9, os itens de infraestrutura |
+| Código | `cluster/` pacote `anel`, a entrada REST do `dispatcher/` (controllers de escrita, services, validators, mappers, DTOs de entrada e tratamento de erros), `k8s/`, `docker/`, `docker-compose.yml`, `scripts/`, `carga/` (k6) e a estrutura do `frontend/` |
+| Testes | TA-01, TC-01 e TC-02. Roda a medição no k3s e corrige o README depois do TM-02 |
+| Relatório | 3.2, 4 (linhas de VIM e Dispatcher), 5, 8.3 e, na 9, os itens de infraestrutura |
 | Demonstração | Digita os comandos no terminal (passos 4 e 6 do roteiro) |
-| Medição no k3s | Sobe a máquina virtual, roda `scripts/k3s-no-mac.sh medir` e entrega ao grupo a pasta `carga/resultados/k3s/` |
-| Estudar para a arguição | Seções 3 e 5 de `docs/04-apresentacao/perguntas-da-arguicao.md` |
+| Arguição | Seções 3 e 6 de `docs/04-apresentacao/perguntas-da-arguicao.md` e, da 5, Docker Swarm, StatefulSet e Recreate |
 
 ### 1.3 Felype: tolerância a falhas e integração
 
 | Item | O que fica com ele |
 |---|---|
-| Código | `cluster/` pacotes `falhas` (detector por heartbeat), `despacho` (reatribuição e varredura) e `apuracao` (aplicador idempotente e trava por chave), `worker/`, `persistencia/` e `chaos/` |
-| Testes | TA-02, TA-03, TA-04, TI-01, TI-02, TF-01, TF-02 e TF-03 |
-| Relatório | 6 (com a 6.5), 8.4 e, na 4, as linhas de ordem de gravação, conteúdo da mensagem, exclusão mútua por chave e recálculo da tabela. Na 9, o detector por tempo limite e o Gateway como ponto único de falha |
-| Demonstração | Narra o painel Cluster (passos 1, 5, 7 e 9 do roteiro) |
-| Medição no k3s | Aplica os experimentos do Chaos Mesh e confere os falsos positivos do detector |
-| Estudar para a arguição | Seção 4 de `docs/04-apresentacao/perguntas-da-arguicao.md` |
+| Código | `cluster/` pacotes `falhas`, `despacho` e `apuracao`, `worker/`, no `dispatcher/` a configuração do RabbitMQ, o publicador e o agendador, `persistencia/` e `chaos/` |
+| Testes | TA-02 a TA-04, TI-01, TI-02, TV-01, TF-01, TF-02 (e 02b) e TF-03. Aplica os experimentos do Chaos Mesh na medição |
+| Relatório | 6 (com a 6.5), 8.4, as linhas da 4 sobre ordem de gravação, mensagem, exclusão mútua e recálculo, e o detector por tempo limite na 9 |
+| Demonstração | Narra o painel do cluster (passos 1, 5, 7 e 9 do roteiro) |
+| Arguição | Seção 4 e, da 5, RabbitMQ e Kafka, fila quórum, uma fila por worker, ack manual e PostgreSQL |
 
-### 1.4 Maria Eduarda: domínio de POO, requisitos e interface
+### 1.4 Maria Eduarda: domínio de POO, consultas e documentação
 
 | Item | O que fica com ela |
 |---|---|
-| Código | `core/` (modalidades, critérios, classificador e chave) e `frontend/` (Angular) |
-| Documentos | Fase 0 inteira (documento de requisitos, especificação complementar, matriz de rastreabilidade, atas, diagramas e protótipos) e a proposta da Fase 1 |
-| Testes | TU-01 a TU-07. TM-02: executa a implantação do zero seguindo o README, porque quem não montou a infraestrutura enxerga o que falta no texto |
+| Código | `core/`, as interfaces e as implementações em memória usadas nos testes do `cluster/`, e no `dispatcher/` as consultas (controllers GET, services, mappers e DTOs de resposta, com ETag e 304) |
+| Documentos | Documento de requisitos com as atas, especificação complementar e matriz de rastreabilidade |
+| Testes | TU-01 a TU-07. TM-02: executa a implantação do zero seguindo o README |
 | Relatório | 1, 2, 3.1, 7, 8.1, 8.2, 10, 11 e, na 9, as leituras do regulamento, a ausência de autenticação e o sorteio fora do sistema |
 | Demonstração | Opera a interface (passos 2, 3, 8, 10 e 11 do roteiro) |
-| Depois da medição | Atualiza a matriz de rastreabilidade com os números medidos e prepara o rascunho da Ata 004 |
-| Estudar para a arguição | Seções 2 e 6 de `docs/04-apresentacao/perguntas-da-arguicao.md` |
+| Arguição | Seção 2 e as perguntas "Para que serve o Spring Boot aqui?" e "Como testam os algoritmos sem RabbitMQ e sem banco?" |
 
 ### 1.5 O que é dos três
 
 - **Visão geral e testes na arguição.** Todos estudam as seções 1 e 7 de `perguntas-da-arguicao.md`. Todos sabem explicar por que o evento é gravado no banco antes de ir para a fila e o que cada medição prova e não prova.
-- **Revisão cruzada.** Depois que os números medidos entram no relatório, cada revisor lê a seção do colega e anota o que não entendeu. O que o revisor não entende, a arguição vai perguntar.
-- **Ensaio.** A demonstração (TM-01) é ensaiada duas vezes seguidas, cada um no seu papel, antes da data da apresentação.
-- **Atas.** O grupo preenche data, hora, local, presença e responsáveis. Nada disso foi preenchido pelo assistente.
-- **Equilíbrio.** O Maycon tem mais infraestrutura e medição, o Felype tem mais código de algoritmo e de integração, a Maria Eduarda tem mais documentação e interface. Se o grupo achar a carga desigual, as trocas mais baratas são passar o TV-01 do Maycon para a Maria Eduarda ou a seção 8.4 do Felype para o Maycon.
+- **Revisão cruzada.** Cada revisor lê as seções do relatório do colega e anota o que não entendeu. O que o revisor não entende, a arguição vai perguntar.
+- **Ensaio.** As duas apresentações são ensaiadas antes de 01/12/2026, cada um no seu papel.
 
 ## 2. Cronograma
 
-**SUPOSIÇÃO.** Não sabemos o prazo de entrega. O cronograma abaixo assume seis semanas e precisa ser ajustado à data real.
+Decidido na Ata 003.
 
-| Semana | Entrega | Responsável | Critério de pronto |
-|---|---|---|---|
-| 1 | Requisitos, atas, diagramas e proposta revisados pelo grupo | Maria Eduarda, com revisão dos três | Atas assinadas, proposta enviada ao professor |
-| 2 | Core rodando com os testes | Maria Eduarda | `mvn -pl core test` sem falhas |
-| 3 | Algoritmos de balanceamento e de tolerância a falhas com os testes | Maycon (anel) e Felype (falhas) | `mvn -pl cluster test` sem falhas |
-| 4 | Dispatcher, worker e interface rodando em `docker compose` | Maycon (Dispatcher e compose), Felype (worker), Maria Eduarda (interface) | Registrar um resultado e ver a tabela mudar |
-| 5 | Implantação no k3s, k6 e Chaos Mesh | Maycon (k3s e k6), Felype (Chaos Mesh) | Resultados medidos e Ata 04 preenchida |
-| 6 | Relatório fechado, ensaio da demonstração e da arguição | Os três | Demonstração feita duas vezes sem erro |
+| Data | Entrega | Responsável |
+|---|---|---|
+| Até 16/11/2026 | Requisitos, atas e diagramas | Maria Eduarda, com revisão dos três |
+| Até 23/11/2026 | Implementação e testes de cada frente | Cada um na sua frente |
+| Até 30/11/2026 | Relatório técnico e apresentações | Os três |
+| 01/12/2026 | Apresentação dos blocos de POO e de Sistemas Distribuídos | Os três |
 
 ## 3. Plano de testes
 

@@ -1,4 +1,3 @@
-# Parâmetros comuns. Os valores dos algoritmos são SUPOSIÇÃO e devem ser calibrados nos testes.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -16,7 +15,6 @@ data:
   FILA_LIMITE_ENTREGAS: "5"
   WORKER_ATRASO_MS: "0"
 ---
-# Senhas de laboratório. Em produção viriam de um cofre, não do repositório.
 apiVersion: v1
 kind: Secret
 metadata:

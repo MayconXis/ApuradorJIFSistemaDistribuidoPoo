@@ -4,7 +4,6 @@ import br.edu.ifg.apurador.core.sumula.Equipe;
 import br.edu.ifg.apurador.core.sumula.Partida;
 import java.util.Collection;
 
-/** Sets average: sets vencidos divididos por sets perdidos (voleibol, Art. 113). */
 public final class SetsAverage extends CriterioDeAverage {
 
     public SetsAverage() {

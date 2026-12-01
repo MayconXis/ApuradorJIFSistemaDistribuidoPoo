@@ -1,9 +1,4 @@
 #!/bin/bash
-# Compila e roda os testes do core e do cluster só com o JDK e o JUnit Console Launcher,
-# sem Maven e sem rede. Foi assim que as saídas em docs/03-relatorio/saida-dos-testes
-# foram geradas. Com Maven instalado, o equivalente é: mvn -pl core,cluster -am test
-#
-# Uso: scripts/testar-sem-maven.sh [caminho do junit-platform-console-standalone.jar]
 set -euo pipefail
 cd "$(dirname "$0")/.."
 JUNIT="${1:-/usr/share/java/junit-platform-console-standalone.jar}"

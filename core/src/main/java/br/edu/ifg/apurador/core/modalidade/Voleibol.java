@@ -13,10 +13,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-/**
- * Voleibol na fase classificatória: melhor de 3 sets (Art. 111).
- * Não existe empate, e os pontos dependem do placar em sets (Art. 112).
- */
 public class Voleibol extends Modalidade {
 
     private static final int SETS_PARA_VENCER = 2;
@@ -25,10 +21,6 @@ public class Voleibol extends Modalidade {
         super("Voleibol");
     }
 
-    /**
-     * Art. 112: vitória por 2x0 vale 3 pontos, vitória por 2x1 vale 2,
-     * derrota por 1x2 vale 1 e derrota por 0x2 vale 0.
-     */
     @Override
     public int pontosPara(Placar placar, Lado lado) {
         int setsPro = placar.de(lado);
@@ -39,7 +31,6 @@ public class Voleibol extends Modalidade {
         return setsPro == 0 ? 0 : 1;
     }
 
-    /** Art. 112, parágrafo único: 2 sets a 0, com parciais de 25x0. Não depende dos outros jogos. */
     @Override
     public Placar placarDeWO(Lado ausente, Collection<Partida> jogosDaChave) {
         int[][] parciais = ausente == Lado.VISITANTE
@@ -48,7 +39,6 @@ public class Voleibol extends Modalidade {
         return Placar.emSets(parciais);
     }
 
-    /** Sobrescreve o gancho de Modalidade: melhor de 3, sem empate, com as parciais. */
     @Override
     public void validar(Placar placar) {
         super.validar(placar);
@@ -63,7 +53,6 @@ public class Voleibol extends Modalidade {
         }
     }
 
-    /** Art. 113: § 1º para duas equipes; § 2º, sem o confronto direto, para três ou mais. */
     @Override
     public List<CriterioDesempate> criterios() {
         List<CriterioDesempate> lista = new ArrayList<>();

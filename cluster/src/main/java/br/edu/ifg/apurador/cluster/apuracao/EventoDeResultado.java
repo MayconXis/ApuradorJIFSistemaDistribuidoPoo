@@ -4,13 +4,6 @@ import br.edu.ifg.apurador.core.sumula.Disciplina;
 import br.edu.ifg.apurador.core.sumula.Lado;
 import br.edu.ifg.apurador.core.sumula.Placar;
 
-/**
- * Um resultado enviado ao sistema. Imutável.
- *
- * O eventoId é gerado por quem envia e é único: é ele que permite reconhecer
- * o mesmo resultado quando ele chega duas vezes. A seq é dada pelo banco na
- * gravação e define a ordem dos eventos.
- */
 public final class EventoDeResultado {
 
     private final String eventoId;
@@ -46,17 +39,14 @@ public final class EventoDeResultado {
         this.sancoes = par(sancoes);
     }
 
-    /** Resultado em gols (futsal e handebol). */
     public static EventoDeResultado gols(String eventoId, String chaveId, String partidaId, int mandante, int visitante) {
         return new EventoDeResultado(eventoId, 0, chaveId, partidaId, mandante, visitante, null, false, null, null, null, null);
     }
 
-    /** Resultado em sets, com as parciais (voleibol). */
     public static EventoDeResultado sets(String eventoId, String chaveId, String partidaId, int[][] parciais) {
         return new EventoDeResultado(eventoId, 0, chaveId, partidaId, 0, 0, parciais, false, null, null, null, null);
     }
 
-    /** Vitória por WO: informa só quem não compareceu. */
     public static EventoDeResultado wo(String eventoId, String chaveId, String partidaId, Lado ausente) {
         return new EventoDeResultado(eventoId, 0, chaveId, partidaId, 0, 0, null, true, ausente, null, null, null);
     }
@@ -76,7 +66,6 @@ public final class EventoDeResultado {
                 amarelos, vermelhos, sancoes);
     }
 
-    /** Placar do core. Com parciais, é placar em sets. Sem parciais, em gols. Null no WO. */
     public Placar placar() {
         if (wo) {
             return null;

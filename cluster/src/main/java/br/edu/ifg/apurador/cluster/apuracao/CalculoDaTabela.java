@@ -14,14 +14,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Ponte entre o histórico e o core: monta a Chave do core com as partidas que
- * têm resultado e pede a classificação ao Classificador.
- *
- * É uma função pura dos dados recebidos: as mesmas partidas dão sempre a mesma
- * tabela. É isso que torna o reprocessamento seguro. O worker usa esta classe
- * para apurar e o Gateway usa a mesma classe para auditar.
- */
 public final class CalculoDaTabela {
 
     private final Classificador classificador = new Classificador();

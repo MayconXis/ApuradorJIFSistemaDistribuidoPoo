@@ -3,7 +3,6 @@ package br.edu.ifg.apurador.cluster.despacho;
 import java.util.Collections;
 import java.util.List;
 
-/** Retrato do cluster para o painel: workers, teto de carga e últimas mudanças no anel. Imutável. */
 public final class VisaoDoCluster {
 
     private final List<VisaoDoWorker> workers;

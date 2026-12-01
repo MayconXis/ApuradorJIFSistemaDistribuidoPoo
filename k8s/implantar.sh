@@ -1,7 +1,4 @@
 #!/bin/bash
-# Implanta o Apurador JIF em um k3s que já está rodando neste nó.
-# Uso, a partir da raiz do repositório:  bash k8s/implantar.sh
-# Com IMAGENS_JA_NO_K3S=1 ele pula o build e a importação (usado por scripts/k3s-no-mac.sh).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 VERSAO=1.0.0

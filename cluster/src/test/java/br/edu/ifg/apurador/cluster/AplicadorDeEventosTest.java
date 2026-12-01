@@ -25,7 +25,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/** TA-04. Algoritmo de tolerância a falhas, parte 3: aplicação idempotente e em ordem (RNF-03, RNF-04, RF-10). */
 @DisplayName("TA-04 Tolerância a falhas: reprocessamento idempotente e em ordem")
 class AplicadorDeEventosTest {
 
@@ -37,14 +36,13 @@ class AplicadorDeEventosTest {
     void preparar() {
         historico = new HistoricoEmMemoria(new RelogioManual());
         aplicador = new AplicadorDeEventos(historico, CatalogoDeModalidades.padrao(), "worker-0");
-        // J1 = IFCE x IFG, J2 = IFCE x IFSP, J3 = IFG x IFSP
         jogos = historico.criarChave("A", "Chave A", "FUTSAL", Arrays.asList("IFCE", "IFG", "IFSP"));
     }
 
     private void empateTriplo() {
-        historico.gravarPendente(EventoDeResultado.gols("e1", "A", jogos.get(0), 4, 1)); // IFCE 4 x 1 IFG
-        historico.gravarPendente(EventoDeResultado.gols("e2", "A", jogos.get(2), 3, 1)); // IFG 3 x 1 IFSP
-        historico.gravarPendente(EventoDeResultado.gols("e3", "A", jogos.get(1), 3, 4)); // IFCE 3 x 4 IFSP
+        historico.gravarPendente(EventoDeResultado.gols("e1", "A", jogos.get(0), 4, 1));
+        historico.gravarPendente(EventoDeResultado.gols("e2", "A", jogos.get(2), 3, 1));
+        historico.gravarPendente(EventoDeResultado.gols("e3", "A", jogos.get(1), 3, 4));
     }
 
     private static List<String> ordem(List<LinhaDaTabela> tabela) {
@@ -118,11 +116,10 @@ class AplicadorDeEventosTest {
         empateTriplo();
         aplicador.processarChave("A");
 
-        historico.gravarPendente(EventoDeResultado.gols("e4", "A", jogos.get(2), 1, 3)); // corrige IFG 3x1 IFSP para 1x3
+        historico.gravarPendente(EventoDeResultado.gols("e4", "A", jogos.get(2), 1, 3));
         aplicador.processarChave("A");
 
         assertEquals(EstadoDaPartida.RETIFICADA, historico.partida(jogos.get(2)).getEstado());
-        // IFSP passa a ter 6 pontos, IFCE 3 e IFG 0
         assertEquals(Arrays.asList("IFSP:Pontos", "IFCE:Pontos", "IFG:Pontos"), ordem(historico.tabela("A")));
         assertEquals(2, historico.versao("A"));
     }
@@ -174,8 +171,8 @@ class AplicadorDeEventosTest {
     @Test
     @DisplayName("WO pelo fluxo de eventos: o placar segue o maior da chave")
     void woPeloFluxo() {
-        historico.gravarPendente(EventoDeResultado.gols("e1", "A", jogos.get(0), 5, 1));       // IFCE 5 x 1 IFG
-        historico.gravarPendente(EventoDeResultado.wo("e2", "A", jogos.get(2), Lado.VISITANTE)); // IFG vence IFSP por WO
+        historico.gravarPendente(EventoDeResultado.gols("e1", "A", jogos.get(0), 5, 1));
+        historico.gravarPendente(EventoDeResultado.wo("e2", "A", jogos.get(2), Lado.VISITANTE));
         aplicador.processarChave("A");
 
         LinhaDaTabela ifg = historico.tabela("A").stream().filter(l -> l.getEquipe().equals("IFG")).findFirst().get();
@@ -234,7 +231,6 @@ class AplicadorDeEventosTest {
 
         assertEquals(total, h.contar(EstadoDoEvento.APLICADO));
         assertEquals(0, h.eventosAplicadosMaisDeUmaVez());
-        // a tabela final é a dos últimos resultados de cada partida, calculada do zero
         HistoricoEmMemoria limpo = new HistoricoEmMemoria(new RelogioManual());
         List<String> p2 = limpo.criarChave("Z", "Chave Z", "FUTSAL", equipes);
         for (int i = total - partidas.size(); i < total; i++) {

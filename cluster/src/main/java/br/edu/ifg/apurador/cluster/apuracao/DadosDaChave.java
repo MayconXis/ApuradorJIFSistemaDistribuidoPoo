@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** Cadastro de uma chave como está no histórico: identificador, nome, modalidade e equipes. Imutável. */
 public final class DadosDaChave {
 
     private final String id;
@@ -27,7 +26,6 @@ public final class DadosDaChave {
         return nome;
     }
 
-    /** Código da modalidade no catálogo, por exemplo FUTSAL. */
     public String getModalidade() {
         return modalidade;
     }

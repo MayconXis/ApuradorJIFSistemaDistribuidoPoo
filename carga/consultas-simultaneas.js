@@ -1,18 +1,9 @@
-// TC-02: muitas pessoas consultando a classificação ao mesmo tempo.
-//
-// HIPÓTESE (sem dado do JIF): muita gente consulta a tabela no fim das rodadas.
-// Metade das consultas manda a versão que já tem (If-None-Match), como a tela faz
-// no polling; a outra metade pede a tabela inteira. Limites provisórios.
-//
-// Uso (depois de existir ao menos uma chave, por exemplo depois do TC-01):
-//   k6 run -e BASE=http://localhost:8080 -e USUARIOS=200 carga/consultas-simultaneas.js
-
 import http from 'k6/http';
 import { check, sleep } from 'k6';
 import { Counter } from 'k6/metrics';
 
 const BASE = __ENV.BASE || 'http://localhost:8080';
-const SAIDA = __ENV.SAIDA || 'carga/resultados';   // pasta dos arquivos de resultado
+const SAIDA = __ENV.SAIDA || 'carga/resultados';
 const USUARIOS = parseInt(__ENV.USUARIOS || '200');
 const nao304 = new Counter('respostas_com_corpo');
 const com304 = new Counter('respostas_304');
@@ -56,7 +47,7 @@ export default function (dados) {
   } else {
     nao304.add(1);
   }
-  sleep(2); // a tela consulta a cada 2 segundos
+  sleep(2);
 }
 
 export function handleSummary(data) {

@@ -1,6 +1,4 @@
 #!/bin/bash
-# Instala o Chaos Mesh no k3s. O k3s usa o containerd em um caminho próprio,
-# por isso o runtime e o socket precisam ser informados.
 set -euo pipefail
 helm repo add chaos-mesh https://charts.chaos-mesh.org
 helm repo update

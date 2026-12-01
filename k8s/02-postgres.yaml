@@ -1,5 +1,3 @@
-# PostgreSQL com uma réplica. O esquema vem do ConfigMap "postgres-esquema",
-# criado pelo implantar.sh a partir de persistencia/src/main/resources/db/schema.sql.
 apiVersion: v1
 kind: Service
 metadata:

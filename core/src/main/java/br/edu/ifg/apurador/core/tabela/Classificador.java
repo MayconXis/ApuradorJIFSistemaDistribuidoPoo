@@ -10,37 +10,14 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
-/**
- * Calcula a classificação de uma chave.
- *
- * O Classificador não conhece nenhuma modalidade pelo nome: ele pede à Modalidade
- * a lista de critérios e trabalha só com a interface CriterioDesempate. Por isso
- * uma modalidade nova não exige mudança nesta classe.
- *
- * Passos:
- * 1. Ordena as equipes por pontos.
- * 2. Para cada grupo de equipes com os mesmos pontos, percorre os critérios na
- *    ordem do regulamento, usando só os que valem para aquela quantidade de equipes.
- * 3. O primeiro critério que separa alguém divide o grupo em blocos. Bloco de uma
- *    equipe está resolvido. Bloco com duas ou mais continua empatado e é
- *    desempatado de novo.
- * 4. Se nenhum critério separa, as posições ficam pendentes de sorteio.
- */
 public class Classificador {
 
-    /** Critério decisivo de quem não empatou em pontos com ninguém. */
     public static final String POR_PONTOS = "Pontos";
 
-    /** Classifica a chave pela modalidade dela. */
     public List<Posicao> classificar(Chave chave) {
         return classificar(chave, chave.getModalidade());
     }
 
-    /**
-     * Classifica a chave pelas regras da modalidade informada.
-     * A modalidade tem de ser a mesma da chave, porque os pontos das campanhas
-     * foram calculados por ela.
-     */
     public List<Posicao> classificar(Chave chave, Modalidade modalidade) {
         if (!modalidade.equals(chave.getModalidade())) {
             throw new IllegalArgumentException("A chave " + chave.getNome() + " é de " + chave.getModalidade()
@@ -72,17 +49,6 @@ public class Classificador {
         return Collections.unmodifiableList(classificacao);
     }
 
-    /**
-     * SUPOSIÇÃO SUP-01, isolada neste método.
-     *
-     * Quando um empate entre três equipes se reduz a duas, o regulamento não diz
-     * se a lista de critérios recomeça. Com true (leitura adotada), o grupo menor
-     * volta ao início da lista, e por isso o confronto direto passa a valer para
-     * as duas que sobraram. Com false, o grupo menor segue do critério seguinte,
-     * ainda pela lista de três ou mais.
-     *
-     * É protected para que a outra leitura possa ser testada em uma subclasse.
-     */
     protected boolean recomecaQuandoOEmpateDiminui() {
         return true;
     }
@@ -113,8 +79,6 @@ public class Classificador {
             }
             return;
         }
-        // Nenhum critério separou as equipes: a ordem depende de sorteio (SUP-06).
-        // Para o resultado ser sempre o mesmo, a ordem provisória é a alfabética.
         List<Equipe> provisoria = new ArrayList<>(grupo);
         provisoria.sort(Comparator.comparing(Equipe::getNome));
         for (Equipe equipe : provisoria) {
@@ -122,7 +86,6 @@ public class Classificador {
         }
     }
 
-    /** Ordena o grupo pelo critério e corta a lista onde o critério distingue duas equipes vizinhas. */
     private List<List<Equipe>> separar(List<Equipe> grupo, CriterioDesempate criterio, Collection<Partida> jogos) {
         List<Equipe> ordenado = new ArrayList<>(grupo);
         ordenado.sort((a, b) -> criterio.comparar(a, b, jogos));
@@ -139,7 +102,6 @@ public class Classificador {
         return blocos;
     }
 
-    /** Só os jogos em que as duas equipes pertencem ao grupo empatado. */
     private List<Partida> jogosEntre(List<Equipe> grupo, List<Partida> jogos) {
         List<Partida> entreElas = new ArrayList<>();
         for (Partida partida : jogos) {

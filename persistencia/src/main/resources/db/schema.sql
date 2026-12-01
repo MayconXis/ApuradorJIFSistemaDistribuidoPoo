@@ -1,9 +1,5 @@
--- Esquema do Apurador JIF no PostgreSQL.
--- É executado uma vez, na primeira subida do banco (pasta /docker-entrypoint-initdb.d do container).
-
 CREATE SEQUENCE IF NOT EXISTS evento_seq START WITH 1 INCREMENT BY 1;
 
--- Chave da fase classificatória. A linha da chave é a que o worker trava para aplicar eventos.
 CREATE TABLE IF NOT EXISTS chave (
     id            VARCHAR(40)  PRIMARY KEY,
     nome          VARCHAR(60)  NOT NULL,
@@ -20,7 +16,6 @@ CREATE TABLE IF NOT EXISTS chave_equipe (
     PRIMARY KEY (chave_id, ordem)
 );
 
--- Partida com o último resultado aplicado (histórico de partidas homologadas).
 CREATE TABLE IF NOT EXISTS partida (
     id                 VARCHAR(60)  PRIMARY KEY,
     chave_id           VARCHAR(40)  NOT NULL REFERENCES chave (id),
@@ -44,8 +39,6 @@ CREATE TABLE IF NOT EXISTS partida (
 );
 CREATE INDEX IF NOT EXISTS partida_chave_idx ON partida (chave_id);
 
--- Todo resultado enviado. É o histórico que substitui o log do Kafka:
--- o evento é gravado aqui como PENDENTE antes de a tarefa ser publicada.
 CREATE TABLE IF NOT EXISTS evento_resultado (
     seq                BIGINT       PRIMARY KEY,
     evento_id          VARCHAR(60)  NOT NULL UNIQUE,
@@ -71,7 +64,6 @@ CREATE TABLE IF NOT EXISTS evento_resultado (
 );
 CREATE INDEX IF NOT EXISTS evento_chave_estado_idx ON evento_resultado (chave_id, estado, seq);
 
--- Classificação gravada de cada chave.
 CREATE TABLE IF NOT EXISTS posicao (
     chave_id            VARCHAR(40)  NOT NULL REFERENCES chave (id),
     colocacao           INTEGER      NOT NULL,

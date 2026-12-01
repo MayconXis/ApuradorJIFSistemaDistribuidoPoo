@@ -20,14 +20,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.locks.ReentrantLock;
 
-/**
- * Histórico de mentira para os testes, no lugar do PostgreSQL. Imita as duas
- * garantias do banco que o algoritmo usa: a trava por chave e a transação que
- * confirma tudo junto ou desfaz tudo.
- */
 public final class HistoricoEmMemoria implements HistoricoDaChave, RegistroDeEventos, ConsultaDePendencias {
 
-    /** Linha do evento no histórico. */
     private static final class Registro {
         EventoDeResultado evento;
         EstadoDoEvento estado = EstadoDoEvento.PENDENTE;
@@ -51,7 +45,6 @@ public final class HistoricoEmMemoria implements HistoricoDaChave, RegistroDeEve
         this.relogio = relogio;
     }
 
-    /** Cadastra a chave e gera as partidas em rodízio simples. Devolve os identificadores das partidas. */
     public synchronized List<String> criarChave(String id, String nome, String modalidade, List<String> equipes) {
         chaves.put(id, new DadosDaChave(id, nome, modalidade, equipes));
         List<String> ids = new ArrayList<>();
@@ -65,8 +58,6 @@ public final class HistoricoEmMemoria implements HistoricoDaChave, RegistroDeEve
         }
         return ids;
     }
-
-    // ---------- porta do Gateway ----------
 
     @Override
     public synchronized PartidaGravada partida(String partidaId) {
@@ -91,7 +82,6 @@ public final class HistoricoEmMemoria implements HistoricoDaChave, RegistroDeEve
         return new Recibo(evento.getEventoId(), novo.evento.getSeq(), true, null);
     }
 
-    /** Grava um evento com a sequência informada, para simular gravações que chegam fora de ordem. */
     public synchronized void gravarPendenteComSeq(EventoDeResultado evento) {
         Registro novo = new Registro();
         novo.evento = evento;
@@ -99,8 +89,6 @@ public final class HistoricoEmMemoria implements HistoricoDaChave, RegistroDeEve
         eventos.put(evento.getEventoId(), novo);
         sequencia = Math.max(sequencia, evento.getSeq());
     }
-
-    // ---------- porta do Dispatcher ----------
 
     @Override
     public synchronized List<String> chavesConhecidas() {
@@ -120,8 +108,6 @@ public final class HistoricoEmMemoria implements HistoricoDaChave, RegistroDeEve
         }
         return resultado;
     }
-
-    // ---------- porta do worker ----------
 
     @Override
     public <T> T comTrava(String chaveId, AcaoNaChave<T> acao) {
@@ -146,12 +132,10 @@ public final class HistoricoEmMemoria implements HistoricoDaChave, RegistroDeEve
         }
     }
 
-    /** A próxima transação desta chave vai falhar na hora de confirmar: nada do que ela fez é gravado. */
     public synchronized void falharAoConfirmar(String chaveId) {
         falharAoConfirmar = chaveId;
     }
 
-    /** Transação: guarda o que foi pedido e só grava no histórico em confirmar(). */
     private final class Transacao implements TransacaoDaChave {
 
         private final String chaveId;
@@ -224,8 +208,6 @@ public final class HistoricoEmMemoria implements HistoricoDaChave, RegistroDeEve
         }
     }
 
-    // ---------- consultas para as verificações dos testes ----------
-
     public synchronized List<PartidaGravada> partidasDa(String chaveId) {
         List<PartidaGravada> lista = new ArrayList<>();
         for (PartidaGravada partida : partidas.values()) {
@@ -257,7 +239,6 @@ public final class HistoricoEmMemoria implements HistoricoDaChave, RegistroDeEve
         return eventos.get(eventoId).worker;
     }
 
-    /** Quantas vezes o evento foi aplicado à tabela. O certo é sempre 1. */
     public synchronized int aplicacoesDe(String eventoId) {
         return eventos.get(eventoId).aplicacoes;
     }
@@ -276,7 +257,6 @@ public final class HistoricoEmMemoria implements HistoricoDaChave, RegistroDeEve
         return eventos.size();
     }
 
-    /** Eventos aplicados mais de uma vez. O certo é zero. */
     public synchronized int eventosAplicadosMaisDeUmaVez() {
         int total = 0;
         for (Registro registro : eventos.values()) {

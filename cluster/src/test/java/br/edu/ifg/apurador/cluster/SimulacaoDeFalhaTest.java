@@ -31,20 +31,6 @@ import java.util.Random;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/**
- * TI-01. Integração simulada, sem infraestrutura: Gateway, Dispatcher, três
- * workers, fila e histórico em memória, com relógio manual.
- *
- * Cenário: rajada de resultados em 12 chaves, com envios repetidos e
- * retificações. No meio da rajada o worker-1 cai duas vezes de uma vez só:
- * uma tarefa foi gravada e não confirmada, a outra caiu antes de gravar.
- * O detector o declara morto, as chaves são reatribuídas e, no fim, ele volta
- * e recebe de novo as mensagens antigas.
- *
- * O que o teste prova é o comportamento dos algoritmos do grupo. Ele não mede
- * desempenho: o tempo é simulado. Os números de latência e de recuperação no
- * cluster real foram medidos com k6 e Chaos Mesh (relatório técnico, seção 8.3).
- */
 @DisplayName("TI-01 Integração simulada: rajada com queda de worker (RNF-01, RNF-02, RNF-03, RNF-04, RNF-05)")
 class SimulacaoDeFalhaTest {
 
@@ -64,7 +50,6 @@ class SimulacaoDeFalhaTest {
     private final RegistradorDeResultados registrador = new RegistradorDeResultados(historico, coordenador, catalogo);
     private final Map<String, AplicadorDeEventos> aplicadores = new LinkedHashMap<>();
 
-    /** Resultado final esperado de cada partida: o último evento enviado para ela. */
     private final Map<String, EventoDeResultado> esperado = new LinkedHashMap<>();
     private final List<EventoDeResultado> envios = new ArrayList<>();
     private int mensagensSemNadaAFazer;
@@ -88,7 +73,6 @@ class SimulacaoDeFalhaTest {
         List<String> chavesDoWorker1NaQueda = new ArrayList<>();
 
         for (long t = 0; t <= 60_000; t += PASSO_MS) {
-            // 1. heartbeats dos workers vivos
             if (t % INTERVALO_HEARTBEAT_MS == 0) {
                 for (String worker : WORKERS) {
                     if (worker1Vivo || !worker.equals("worker-1")) {
@@ -96,17 +80,15 @@ class SimulacaoDeFalhaTest {
                     }
                 }
             }
-            // 2. Gateway recebe a rajada: 6 envios por passo
             for (int i = 0; i < 6 && proximoEnvio < totalDeEnvios; i++) {
                 registrador.registrar(envios.get(proximoEnvio++));
             }
-            // 3. o worker-1 cai no meio da rajada, com duas tarefas em andamento
             if (!jaCaiu && proximoEnvio >= totalDeEnvios / 2) {
                 jaCaiu = true;
                 chavesDoWorker1NaQueda = anel.chavesDe("worker-1");
                 Tarefa gravadaSemAck = fila.receber("worker-1");
                 if (gravadaSemAck != null) {
-                    aplicadores.get("worker-1").processarChave(gravadaSemAck.getChaveId()); // gravou, mas caiu antes do ack
+                    aplicadores.get("worker-1").processarChave(gravadaSemAck.getChaveId());
                 }
                 Tarefa caiuAntesDeGravar = fila.receber("worker-1");
                 if (caiuAntesDeGravar != null) {
@@ -114,7 +96,6 @@ class SimulacaoDeFalhaTest {
                     try {
                         aplicadores.get("worker-1").processarChave(caiuAntesDeGravar.getChaveId());
                     } catch (IllegalStateException quedaSimulada) {
-                        // esperado: a transação foi desfeita
                     }
                 }
                 fila.devolverNaoConfirmadas("worker-1");
@@ -122,7 +103,6 @@ class SimulacaoDeFalhaTest {
                 worker1Vivo = false;
                 instanteDaQueda = t;
             }
-            // 4. detector e varredura, uma vez por segundo
             if (t % 1000 == 0) {
                 coordenador.verificarFalhas();
                 coordenador.varrerPendentes(10_000);
@@ -130,7 +110,6 @@ class SimulacaoDeFalhaTest {
                     instanteDaReatribuicao = t;
                 }
             }
-            // 5. cada worker vivo processa até 4 tarefas por passo
             for (String worker : WORKERS) {
                 if (!worker1Vivo && worker.equals("worker-1")) {
                     continue;
@@ -150,14 +129,12 @@ class SimulacaoDeFalhaTest {
                 maiorCargaVista = Math.max(maiorCargaVista, anel.cargaDe(worker));
                 assertTrue(anel.cargaDe(worker) <= anel.teto(), "carga acima do teto em t=" + t);
             }
-            // 6. depois de tudo processado, o k3s "recria" o worker-1
             if (!worker1Vivo && instanteDaReatribuicao > 0 && t >= instanteDaReatribuicao + 10_000) {
                 worker1Vivo = true;
             }
             relogio.avancar(PASSO_MS);
         }
 
-        // ---------- verificações ----------
         assertTrue(instanteDaQueda >= 0, "a queda aconteceu durante a rajada");
         assertTrue(tarefasPresasNoMorto >= 2, "havia tarefas na fila do worker morto");
         assertFalse(chavesDoWorker1NaQueda.isEmpty(), "o worker-1 tinha chaves quando caiu");
@@ -178,7 +155,6 @@ class SimulacaoDeFalhaTest {
             assertEquals(0, fila.tamanho(worker), "fila vazia no fim: " + worker);
         }
 
-        // a tabela gravada de cada chave é igual à calculada direto, do zero, com os resultados finais
         CalculoDaTabela calculo = new CalculoDaTabela();
         for (DadosDaChave chave : historico.chaves().values()) {
             List<PartidaGravada> finais = new ArrayList<>();
@@ -199,8 +175,6 @@ class SimulacaoDeFalhaTest {
         System.out.println("[TI-01] maior carga vista em um worker: " + maiorCargaVista + " chaves, com 2 workers vivos (teto de 8) | teto no fim, com 3 workers: " + anel.teto());
     }
 
-    // ---------- geração do cenário ----------
-
     private void montarChavesEEnvios() {
         String[] modalidades = {"FUTSAL", "VOLEIBOL", "HANDEBOL"};
         int numero = 0;
@@ -216,14 +190,13 @@ class SimulacaoDeFalhaTest {
                 EventoDeResultado evento = sortear("ev-" + (++numero), id, partida, modalidade);
                 envios.add(evento);
                 esperado.put(partida, evento);
-                if (sorteio.nextInt(10) == 0) { // 10% das partidas têm retificação
+                if (sorteio.nextInt(10) == 0) {
                     EventoDeResultado correcao = sortear("ev-" + (++numero), id, partida, modalidade);
                     envios.add(correcao);
                     esperado.put(partida, correcao);
                 }
             }
         }
-        // embaralha os envios de chaves diferentes, mantendo a ordem dentro de cada partida
         List<EventoDeResultado> embaralhados = new ArrayList<>();
         Map<String, List<EventoDeResultado>> porPartida = new LinkedHashMap<>();
         for (EventoDeResultado evento : envios) {
@@ -236,7 +209,7 @@ class SimulacaoDeFalhaTest {
             EventoDeResultado evento = filaDaPartida.remove(0);
             embaralhados.add(evento);
             if (sorteio.nextInt(8) == 0) {
-                embaralhados.add(evento); // o operador clicou duas vezes: mesmo eventoId
+                embaralhados.add(evento);
             }
             if (filaDaPartida.isEmpty()) {
                 partidas.remove(partida);

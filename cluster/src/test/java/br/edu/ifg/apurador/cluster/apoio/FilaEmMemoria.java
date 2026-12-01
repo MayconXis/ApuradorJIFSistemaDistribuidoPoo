@@ -9,11 +9,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Middleware de mentira para os testes: uma fila por worker, com confirmação manual.
- * Imita o que o RabbitMQ faz: a mensagem entregue e não confirmada volta para a
- * fila quando o consumidor cai.
- */
 public final class FilaEmMemoria implements PublicadorDeTarefas {
 
     private final Map<String, Deque<Tarefa>> filas = new HashMap<>();
@@ -31,7 +26,6 @@ public final class FilaEmMemoria implements PublicadorDeTarefas {
         publicacoes.add(worker + ":" + tarefa.getChaveId() + ":" + tarefa.getMotivo());
     }
 
-    /** Entrega a próxima tarefa ao worker. Ela fica como não confirmada até o ack. Null se a fila está vazia. */
     public synchronized Tarefa receber(String worker) {
         Tarefa tarefa = fila(worker).pollFirst();
         if (tarefa != null) {
@@ -44,7 +38,6 @@ public final class FilaEmMemoria implements PublicadorDeTarefas {
         naoConfirmadas.computeIfAbsent(worker, w -> new ArrayList<>()).remove(tarefa);
     }
 
-    /** O consumidor caiu: o que foi entregue e não confirmado volta para o começo da fila. */
     public synchronized int devolverNaoConfirmadas(String worker) {
         List<Tarefa> pendentes = naoConfirmadas.computeIfAbsent(worker, w -> new ArrayList<>());
         for (int i = pendentes.size() - 1; i >= 0; i--) {

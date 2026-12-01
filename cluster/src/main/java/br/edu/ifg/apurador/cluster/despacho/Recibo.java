@@ -1,6 +1,5 @@
 package br.edu.ifg.apurador.cluster.despacho;
 
-/** Resposta do Gateway a um envio de resultado. Imutável. */
 public final class Recibo {
 
     private final String eventoId;
@@ -23,12 +22,10 @@ public final class Recibo {
         return seq;
     }
 
-    /** False quando o mesmo eventoId já tinha sido gravado: o envio era repetido. */
     public boolean isNovo() {
         return novo;
     }
 
-    /** Worker que recebeu a tarefa. Null se a tarefa ficou para a varredura. */
     public String getWorker() {
         return worker;
     }
