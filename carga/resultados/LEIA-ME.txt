@@ -1,0 +1,13 @@
+Resultados dos testes de carga e de falha
+
+fora-do-k3s/
+  Medição da versão atual do código, feita em 01/12/2026 com o sistema em processos locais (veja ambiente.txt).
+  TC-01: rajada de 40 resultados por segundo durante 60 s, com 10% de reenvios. Nenhum perdido, nenhum duplicado.
+  TC-02: 200 usuários consultando a classificação ao mesmo tempo.
+  TF-01: a mesma rajada, com o worker-2 morto aos 25 s. O observador marca quando ele ficou SUSPEITO e MORTO.
+  consistencia-final.json: a conferência de consistência no fim das três rodadas.
+
+k3s/
+  Ainda não existe. Ela é criada quando alguém roda a medição no k3s com a versão atual:
+  bash scripts/k3s-no-mac.sh medir
+

@@ -1,0 +1,14 @@
+Build com Maven 3.9 e JDK 21 (openjdk 21.0.12), modo offline, em 01/12/2026 21:47
+Comando: mvn clean package
+
+Tests run: 14, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 9, Failures: 0, Errors: 0, Skipped: 0
+Reactor Summary for Apurador JIF 1.0.0:
+Apurador JIF ....................................... SUCCESS [  0.152 s]
+Apurador JIF: core ................................. SUCCESS [  2.835 s]
+Apurador JIF: cluster .............................. SUCCESS [  1.224 s]
+Apurador JIF: persistência ......................... SUCCESS [  0.573 s]
+Apurador JIF: dispatcher ........................... SUCCESS [  0.772 s]
+Apurador JIF: worker ............................... SUCCESS [  0.363 s]
+BUILD SUCCESS
+Total time:  6.223 s

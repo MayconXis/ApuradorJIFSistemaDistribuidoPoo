@@ -1,0 +1,6 @@
+Consultas simultâneas
+base: http://localhost:8080  usuários virtuais no pico: 200
+consultas: 7582
+latência p50: 2.2 ms
+latência p95: 5.7 ms
+falhas: 0.00%

@@ -1,0 +1,4 @@
+Medição fora do k3s em 01/12/2026 21:48, com o sistema em processos locais:
+1 Dispatcher e 3 workers (java -jar), PostgreSQL 16 e RabbitMQ 3.12 na mesma máquina Linux.
+Máquina: 2 CPUs, 7.8Gi de memória. k6 v1.3.0 rodando na mesma máquina.
+Na falha, o worker-2 foi morto com kill -9 aos 25 s da rajada (no k3s o equivalente é kubectl delete pod --force).

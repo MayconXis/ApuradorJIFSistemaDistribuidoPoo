@@ -1,0 +1,46 @@
+classDiagram
+    direction LR
+    class AnelDeHash {
+        -pontosPorWorker: int
+        -folga: double
+        -anel: TreeMap~Long, String~
+        -workers: TreeSet~String~
+        -donos: TreeMap~String, String~
+        +adicionarWorker(worker: String) List~String~
+        +removerWorker(worker: String) List~String~
+        +donoDe(chave: String) String
+        +donoAtual(chave: String) String
+        +chavesDe(worker: String) List~String~
+        +cargaDe(worker: String) int
+        +teto() int
+        -calcularTeto(chaves: int) int
+        ~hash(texto: String)$ long
+    }
+    class DetectorDeFalhas {
+        +VIVO: String
+        +SUSPEITO: String
+        +MORTO: String
+        -tempoParaSuspeitar: long
+        -tempoParaDeclararMorto: long
+        -ultimoHeartbeat: Map~String, Long~
+        -estados: Map~String, String~
+        +registrarHeartbeat(worker: String, agora: long) boolean
+        +verificar(agora: long) List~String~
+        +estadoDe(worker: String) String
+    }
+    class Coordenador {
+        <<dispatcher>>
+        -mudancas: List~String~
+        +despachar(chaveId: String) String
+        +receberHeartbeat(worker: String) void
+        +verificarFalhas() void
+        +varrerPendentes() void
+        +visao() Map
+    }
+    class ApuracaoService {
+        <<worker>>
+        +processar(chaveId: String) int
+    }
+    Coordenador --> "1" AnelDeHash
+    Coordenador --> "1" DetectorDeFalhas
+    Coordenador ..> ApuracaoService : aviso pelo RabbitMQ

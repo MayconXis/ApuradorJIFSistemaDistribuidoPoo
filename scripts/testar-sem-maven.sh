@@ -1,0 +1,20 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+JUNIT="${1:-/usr/share/java/junit-platform-console-standalone.jar}"
+SAIDA="${TMPDIR:-/tmp}/apurador-testes"
+rm -rf "$SAIDA"
+mkdir -p "$SAIDA/core" "$SAIDA/core-test" "$SAIDA/cluster" "$SAIDA/cluster-test" docs/03-relatorio/saida-dos-testes
+JAVAC="javac -encoding UTF-8 --release 21 -Xlint:all"
+JAVA="java -Dfile.encoding=UTF-8 -Dstdout.encoding=UTF-8"
+OPCOES="--scan-class-path --details=tree --details-theme=ascii --disable-ansi-colors --disable-banner"
+
+echo "== core =="
+$JAVAC -d "$SAIDA/core" $(find core/src/main/java -name "*.java")
+$JAVAC -cp "$SAIDA/core:$JUNIT" -d "$SAIDA/core-test" $(find core/src/test/java -name "*.java")
+$JAVA -jar "$JUNIT" execute --class-path "$SAIDA/core:$SAIDA/core-test" $OPCOES | tee docs/03-relatorio/saida-dos-testes/core.txt
+
+echo "== cluster =="
+$JAVAC -d "$SAIDA/cluster" $(find cluster/src/main/java -name "*.java")
+$JAVAC -cp "$SAIDA/cluster:$JUNIT" -d "$SAIDA/cluster-test" $(find cluster/src/test/java -name "*.java")
+$JAVA -jar "$JUNIT" execute --class-path "$SAIDA/cluster:$SAIDA/cluster-test" $OPCOES | tee docs/03-relatorio/saida-dos-testes/cluster.txt

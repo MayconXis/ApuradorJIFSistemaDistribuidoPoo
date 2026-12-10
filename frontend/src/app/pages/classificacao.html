@@ -1,0 +1,60 @@
+<div class="cabecalho">
+  <h1>Classificação</h1>
+  <div class="escolha">
+    <label for="chave">Chave</label>
+    <select id="chave" [ngModel]="chaveId()" (ngModelChange)="escolherChave($event)">
+      @for (c of chaves(); track c.id) {
+        <option [value]="c.id">{{ c.nome }} · {{ c.modalidade }}</option>
+      }
+    </select>
+  </div>
+</div>
+
+@if (erro()) {
+  <div class="aviso bad" role="alert">{{ erro() }}</div>
+}
+
+@if (tabela(); as t) {
+  <section class="card" aria-label="Tabela da chave">
+    @if (t.posicoes.length === 0) {
+      <p class="vazio">Esta chave ainda não tem resultado aplicado. Registre um resultado para a tabela aparecer aqui.</p>
+    } @else {
+      <table class="tabela">
+        <tr>
+          <th class="n">#</th><th>Equipe</th><th class="n">P</th><th class="n">J</th><th class="n">V</th><th class="n">E</th>
+          <th class="n">D</th><th class="n">Pró</th><th class="n">Contra</th><th class="n">Saldo</th><th>Decidido por</th>
+        </tr>
+        @for (l of t.posicoes; track l.equipe) {
+          <tr>
+            <td class="n posicao">{{ l.colocacao }}º</td>
+            <td><b>{{ l.equipe }}</b></td>
+            <td class="n"><b>{{ l.pontos }}</b></td>
+            <td class="n">{{ l.jogos }}</td>
+            <td class="n">{{ l.vitorias }}</td>
+            <td class="n">{{ l.empates }}</td>
+            <td class="n">{{ l.derrotas }}</td>
+            <td class="n">{{ l.pro }}</td>
+            <td class="n">{{ l.contra }}</td>
+            <td class="n">{{ saldo(l.saldo) }}</td>
+            <td><span class="criterio">{{ l.criterio }}</span></td>
+          </tr>
+        }
+      </table>
+    }
+    <p class="nota">Versão {{ t.versao }}, atualizada a cada 2 s. Pró e contra são gols no futsal e no handebol, e sets no voleibol.</p>
+  </section>
+}
+
+<section class="card">
+  <h2>Partidas</h2>
+  <table>
+    <tr><th>Partida</th><th class="n">Placar</th><th>Situação</th></tr>
+    @for (p of partidas(); track p.id) {
+      <tr>
+        <td>{{ p.mandante }} x {{ p.visitante }}</td>
+        <td class="n">{{ p.estado === 'AGENDADA' ? '-' : p.placarMandante + ' x ' + p.placarVisitante }}</td>
+        <td><span class="tag" [class.ok]="p.estado !== 'AGENDADA'" [class.warn]="p.estado === 'AGENDADA'">{{ p.estado }}</span></td>
+      </tr>
+    }
+  </table>
+</section>

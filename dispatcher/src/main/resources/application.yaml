@@ -1,0 +1,37 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: dispatcher
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/apurador}
+    username: ${DB_USER:apurador}
+    password: ${DB_PASSWORD:apurador}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+  rabbitmq:
+    host: ${RABBIT_HOST:localhost}
+    port: 5672
+    username: ${RABBIT_USER:guest}
+    password: ${RABBIT_PASSWORD:guest}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+apurador:
+  anel:
+    pontos-por-worker: ${ANEL_PONTOS:64}
+    folga: ${ANEL_FOLGA:0.25}
+  heartbeat:
+    suspeita-ms: ${HEARTBEAT_SUSPEITA_MS:3000}
+    limite-ms: ${HEARTBEAT_LIMITE_MS:5000}

@@ -1,0 +1,26 @@
+sequenceDiagram
+    autonumber
+    actor Operador
+    participant Tela as Tela Registrar (Angular)
+    participant Ctrl as ResultadoController
+    participant Serv as ResultadoService
+    participant BD as PostgreSQL
+    participant Coord as Coordenador
+    participant Fila as RabbitMQ
+    participant Worker as ApuracaoService (worker)
+
+    Operador->>Tela: informa o placar
+    Tela->>Ctrl: POST /api/resultados
+    Ctrl->>Serv: registrar(pedido)
+    Serv->>Serv: Modalidade.validar(placar)
+    Serv->>BD: grava o evento como PENDENTE
+    Serv->>Coord: despachar(chave)
+    Coord->>Coord: anel.donoDe(chave)
+    Coord->>Fila: aviso com o id da chave
+    Ctrl-->>Tela: 202 Aceito (recibo)
+    Fila->>Worker: entrega o aviso
+    Worker->>BD: trava a chave e lê os eventos PENDENTES
+    Worker->>Worker: aplica na partida e recalcula com o Classificador
+    Worker->>BD: grava a tabela e marca o evento APLICADO
+    Worker-->>Fila: ack
+    Note over Serv,Coord: O evento é gravado antes de ir para a fila. Daí em diante ele não se perde.

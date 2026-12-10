@@ -1,0 +1,99 @@
+classDiagram
+    direction TB
+
+    class Modalidade {
+        <<abstract>>
+        -nome: String
+        +getNome() String
+        +getCodigo() String
+        +pontosPara(marcados: int, sofridos: int) int
+        +validar(placarMandante: int, placarVisitante: int) void
+        +criterios()* List~CriterioDesempate~
+        +porNome(nome: String)$ Modalidade
+    }
+    class Futsal {
+        +criterios() List~CriterioDesempate~
+    }
+    class Handebol {
+        +criterios() List~CriterioDesempate~
+    }
+    class Voleibol {
+        +pontosPara(setsVencidos: int, setsPerdidos: int) int
+        +validar(setsMandante: int, setsVisitante: int) void
+        +criterios() List~CriterioDesempate~
+    }
+    Modalidade <|-- Futsal
+    Modalidade <|-- Handebol
+    Modalidade <|-- Voleibol
+
+    class CriterioDesempate {
+        <<interface>>
+        +getNome() String
+        +valePara(quantidadeDeEmpatadas: int) boolean
+        +comparar(a: Campanha, b: Campanha, partidas: List~Partida~) int
+    }
+    class ConfrontoDireto
+    class MaisVitorias
+    class Saldo {
+        -nome: String
+    }
+    class Marcados {
+        -nome: String
+    }
+    class MenosSofridos {
+        -nome: String
+    }
+    CriterioDesempate <|.. ConfrontoDireto
+    CriterioDesempate <|.. MaisVitorias
+    CriterioDesempate <|.. Saldo
+    CriterioDesempate <|.. Marcados
+    CriterioDesempate <|.. MenosSofridos
+
+    class Partida {
+        -id: String
+        -mandante: String
+        -visitante: String
+        -placarMandante: int
+        -placarVisitante: int
+        +envolve(equipe: String) boolean
+        +placarDe(equipe: String) int
+        +placarContra(equipe: String) int
+    }
+    class Campanha {
+        -equipe: String
+        -pontos: int
+        -jogos: int
+        -vitorias: int
+        -empates: int
+        -derrotas: int
+        -pro: int
+        -contra: int
+        ~registrar(marcados: int, sofridos: int, pontosGanhos: int) void
+        +getSaldo() int
+    }
+    class Chave {
+        -nome: String
+        -campanhas: Map~String, Campanha~
+        -partidas: List~Partida~
+        +registrar(partida: Partida) void
+        +campanhaDe(equipe: String) Campanha
+        +getCampanhas() List~Campanha~
+    }
+    class Classificador {
+        +classificar(chave: Chave) List~Posicao~
+        -desempatar(empatadas, chave, tabela) void
+        -separar(empatadas, criterio, partidas) List
+    }
+    class Posicao {
+        -colocacao: int
+        -criterio: String
+        +getEquipe() String
+    }
+
+    Chave "1" *-- "3..5" Campanha
+    Chave "1" o-- "0..*" Partida
+    Chave --> "1" Modalidade
+    Modalidade ..> CriterioDesempate : criterios()
+    Classificador ..> Chave
+    Classificador ..> Posicao : cria
+    Posicao --> "1" Campanha

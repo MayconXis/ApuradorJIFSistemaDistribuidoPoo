@@ -1,0 +1,28 @@
+flowchart LR
+    operador["Operador da apuração"]
+    consumidor["Consumidor da tabela"]
+    admin["Administrador do cluster"]
+
+    subgraph sistema["Apurador JIF"]
+        uc01(["UC01 Manter chave"])
+        uc02(["UC02 Registrar resultado"])
+        uc04(["UC04 Retificar resultado"])
+        uc05(["UC05 Apurar classificação"])
+        uc06(["UC06 Consultar classificação"])
+        uc07(["UC07 Acompanhar evento"])
+        uc08(["UC08 Acompanhar cluster"])
+        uc09(["UC09 Conferir consistência"])
+        uc10(["UC10 Gerar carga"])
+    end
+
+    operador --- uc01
+    operador --- uc02
+    operador --- uc04
+    operador --- uc07
+    consumidor --- uc06
+    admin --- uc08
+    admin --- uc09
+    uc10 --- k6["Ferramenta de carga (k6)"]
+    uc02 -. "include" .-> uc05
+    uc04 -. "extend" .-> uc02
+    operador -. "também é" .-> consumidor

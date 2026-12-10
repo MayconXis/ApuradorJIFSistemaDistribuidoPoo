@@ -1,0 +1,22 @@
+sequenceDiagram
+    autonumber
+    participant W1 as worker-1
+    participant Coord as Coordenador (detector e anel)
+    participant BD as PostgreSQL
+    participant Fila as RabbitMQ
+    participant W2 as worker-2
+
+    W1->>Coord: heartbeat (a cada 1 s)
+    Note over W1: o pod cai
+    Coord->>Coord: verificar(): 3 s sem sinal, SUSPEITO
+    Coord->>Coord: verificar(): 5 s sem sinal, MORTO
+    Coord->>Coord: anel.removerWorker(worker-1)
+    Note over Coord: só as chaves do worker-1 mudam de dono
+    Coord->>Fila: aviso para o novo dono de cada chave
+    Fila->>W2: entrega o aviso
+    W2->>BD: trava a chave e aplica os eventos PENDENTES
+    W2-->>Fila: ack
+    Note over W1: o k3s recria o pod com o mesmo nome
+    W1->>Coord: heartbeat
+    Coord->>Coord: anel.adicionarWorker(worker-1)
+    Note over W1,Coord: Avisos antigos da fila do worker-1 não mudam nada: os eventos já estão APLICADOS.

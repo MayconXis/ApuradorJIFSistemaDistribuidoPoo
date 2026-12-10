@@ -1,0 +1,4 @@
+instante; worker; evento; detalhe
+1796172679.262; worker-2; saiu de VIVO; estado=SUSPEITO, silencio=3623 ms, chaves=14
+1796172681.281; worker-2; declarado MORTO; 5642 ms depois da queda
+1796172681.281; worker-2; chaves reatribuídas; recuperação = 5642 ms (±200 ms), 14 chaves mudaram de dono

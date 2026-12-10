@@ -1,0 +1,82 @@
+<h1>Registrar resultado</h1>
+
+<section class="card">
+  <div class="campos">
+    <div>
+      <label for="chave">Chave</label>
+      <select id="chave" [ngModel]="chaveId()" (ngModelChange)="escolherChave($event)">
+        @for (c of chaves(); track c.id) {
+          <option [value]="c.id">{{ c.nome }} · {{ c.modalidade }}</option>
+        }
+      </select>
+    </div>
+    <div>
+      <label for="partida">Partida</label>
+      <select id="partida" [(ngModel)]="partidaId">
+        @for (p of partidas(); track p.id) {
+          <option [value]="p.id">{{ p.mandante }} x {{ p.visitante }} ({{ p.estado }})</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  @if (chaves().length === 0) {
+    <p class="vazio">Ainda não há chave cadastrada. Crie uma abaixo ou carregue o exemplo do empate triplo.</p>
+  }
+
+  @if (partidaAtual(); as p) {
+    <div class="placar" role="group" aria-label="Placar">
+      <label class="equipe mandante" for="placar-mandante">{{ p.mandante }}</label>
+      <input id="placar-mandante" class="pontos" type="number" min="0" [(ngModel)]="placarMandante" />
+      <span class="vs" aria-hidden="true">×</span>
+      <input id="placar-visitante" class="pontos" type="number" min="0" [(ngModel)]="placarVisitante" />
+      <label class="equipe visitante" for="placar-visitante">{{ p.visitante }}</label>
+    </div>
+    @if (ehVolei()) {
+      <p class="nota">No voleibol o placar é em sets: 2x0 ou 2x1.</p>
+    }
+    <div class="acoes">
+      <button type="button" (click)="registrar()">Registrar resultado</button>
+      @if (p.estado !== 'AGENDADA') {
+        <span class="nota">Esta partida já tem resultado. Um novo envio vale como retificação.</span>
+      }
+    </div>
+  }
+
+  @if (erro()) {
+    <div class="aviso bad" role="alert">{{ erro() }}</div>
+  }
+  @if (mensagem()) {
+    <div class="aviso ok" role="status">{{ mensagem() }}</div>
+  }
+</section>
+
+<details class="card dobravel">
+  <summary>Criar uma chave</summary>
+  <div class="campos nova-chave">
+    <div>
+      <label for="nova-nome">Nome</label>
+      <input id="nova-nome" type="text" [(ngModel)]="novoNome" placeholder="Chave B" />
+    </div>
+    <div>
+      <label for="nova-modalidade">Modalidade</label>
+      <select id="nova-modalidade" [(ngModel)]="novaModalidade">
+        <option value="FUTSAL">FUTSAL</option>
+        <option value="VOLEIBOL">VOLEIBOL</option>
+        <option value="HANDEBOL">HANDEBOL</option>
+      </select>
+    </div>
+    <div class="largo">
+      <label for="nova-equipes">Equipes, de 3 a 5, separadas por vírgula</label>
+      <input id="nova-equipes" type="text" [(ngModel)]="novasEquipes" placeholder="IFCE, IFG, IFSP" />
+    </div>
+  </div>
+  <div class="acoes">
+    <button type="button" class="sec" (click)="criarChave()">Criar chave</button>
+  </div>
+</details>
+
+<p class="atalho">
+  Para a demonstração:
+  <button type="button" class="link" (click)="carregarExemplo()">Carregar exemplo do empate triplo</button>
+</p>

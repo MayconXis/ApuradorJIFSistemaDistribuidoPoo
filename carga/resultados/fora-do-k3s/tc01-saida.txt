@@ -1,0 +1,9 @@
+time="2026-12-01T21:49:12-03:00" level=info msg="conferência no fim: {\"eventos\":2194,\"pendentes\":0,\"aplicados\":2194,\"superados\":0,\"aplicadosMaisDeUmaVez\":0,\"chaves\":30,\"chavesInconsistentes\":0}" source=console
+Rajada de resultados
+base: http://localhost:8080  taxa: 40/s  duração: 60s  chaves: 30
+registros enviados: 2401
+eventos novos aceitos: 2172
+reenvios: 229, reconhecidos como repetidos: 207
+latência do registro p95: 35.8 ms
+falhas no registro: 0.00%
+checks de consistência: 100%

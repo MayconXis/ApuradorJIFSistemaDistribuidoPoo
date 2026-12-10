@@ -1,0 +1,23 @@
+flowchart LR
+    subgraph grupo["Código do grupo"]
+        front["«executable»<br/>frontend<br/>Angular servido pelo nginx"]
+        disp["«executable»<br/>dispatcher.jar<br/>Gateway e Dispatcher"]
+        work["«executable»<br/>worker.jar"]
+        cluster["«library»<br/>cluster.jar<br/>AnelDeHash e DetectorDeFalhas"]
+        pers["«library»<br/>persistencia.jar<br/>entidades e repositórios JPA"]
+        core["«library»<br/>core.jar<br/>domínio de POO, Java puro"]
+    end
+    subgraph terceiros["Software de terceiros"]
+        rabbit["«executable»<br/>RabbitMQ<br/>uma fila por worker"]
+        pg[("PostgreSQL<br/>chave, partida, evento, posicao")]
+    end
+    front -- REST --> disp
+    disp -.-> cluster
+    disp -.-> pers
+    disp -.-> core
+    work -.-> pers
+    work -.-> core
+    pers -.-> core
+    disp -- publica aviso --> rabbit
+    rabbit -- entrega aviso --> work
+    pers --> pg

@@ -1,0 +1,38 @@
+server:
+  port: ${PORT:8081}
+
+spring:
+  application:
+    name: worker
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/apurador}
+    username: ${DB_USER:apurador}
+    password: ${DB_PASSWORD:apurador}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  rabbitmq:
+    host: ${RABBIT_HOST:localhost}
+    port: 5672
+    username: ${RABBIT_USER:guest}
+    password: ${RABBIT_PASSWORD:guest}
+    listener:
+      simple:
+        prefetch: 1
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      probes:
+        enabled: true
+
+apurador:
+  worker:
+    id: ${WORKER_ID:worker-local}
+  dispatcher:
+    url: ${DISPATCHER_URL:http://localhost:8080}

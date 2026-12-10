@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: apurador-config
+  namespace: apurador
+data:
+  DB_URL: jdbc:postgresql://postgres:5432/apurador
+  RABBIT_HOST: rabbitmq
+  DISPATCHER_URL: http://dispatcher:8080
+  ANEL_PONTOS: "64"
+  ANEL_FOLGA: "0.25"
+  HEARTBEAT_SUSPEITA_MS: "3000"
+  HEARTBEAT_LIMITE_MS: "5000"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: apurador-segredos
+  namespace: apurador
+type: Opaque
+stringData:
+  DB_USER: apurador
+  DB_PASSWORD: apurador
+  RABBIT_USER: apurador
+  RABBIT_PASSWORD: apurador

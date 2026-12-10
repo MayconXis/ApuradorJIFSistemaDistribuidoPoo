@@ -1,0 +1,25 @@
+flowchart LR
+    nav["Estação do usuário<br/>navegador"]
+    teste["Estação de testes<br/>k6 e kubectl"]
+    subgraph no["Nó k3s (VM Ubuntu no notebook)"]
+        ing["Ingress (Traefik)"]
+        fe["Pod frontend<br/>nginx + Angular"]
+        dp["Pod dispatcher<br/>Spring Boot, 1 réplica"]
+        subgraph sts["StatefulSet worker (3 pods)"]
+            w0["worker-0"]
+            w1["worker-1"]
+            w2["worker-2"]
+        end
+        pg[("Pod postgres<br/>volume local")]
+        mq["Pod rabbitmq"]
+    end
+    nav -- HTTP --> ing
+    teste -- HTTP --> ing
+    teste -- "API do Kubernetes<br/>(delete pod)" --> sts
+    ing -- HTTP --> fe
+    ing -- "HTTP /api" --> dp
+    dp -- JDBC --> pg
+    dp -- AMQP --> mq
+    mq -- AMQP --> sts
+    sts -- JDBC --> pg
+    sts -- "HTTP heartbeat a cada 1 s" --> dp

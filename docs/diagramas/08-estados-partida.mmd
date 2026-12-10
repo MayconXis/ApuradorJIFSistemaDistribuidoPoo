@@ -1,0 +1,10 @@
+stateDiagram-v2
+    [*] --> AGENDADA: chave criada (todos contra todos)
+    AGENDADA --> HOMOLOGADA: primeiro resultado aplicado
+    HOMOLOGADA --> RETIFICADA: novo resultado para a mesma partida
+    RETIFICADA --> RETIFICADA: outra retificação
+    note right of RETIFICADA
+        O regulamento não define estados de partida
+        nem o efeito de um protesto aceito.
+        Retificar é um modelo da equipe.
+    end note

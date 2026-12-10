@@ -1,0 +1,81 @@
+<h1>Cluster</h1>
+
+@if (erro()) {
+  <div class="aviso bad" role="alert">{{ erro() }}</div>
+}
+
+@if (painel(); as c) {
+  <section class="card" aria-label="Resumo do anel">
+    <div class="numeros">
+      <div><span class="numero">{{ vivos(c) }}</span><span class="numero-rotulo">workers ativos</span></div>
+      <div><span class="numero">{{ c.totalDeChaves }}</span><span class="numero-rotulo">chaves no anel</span></div>
+      <div><span class="numero">{{ c.teto }}</span><span class="numero-rotulo">teto de carga por worker</span></div>
+    </div>
+    <p class="nota">
+      {{ c.pontosPorWorker }} pontos virtuais por worker, folga de {{ c.folga * 100 }}% sobre a média.
+      Worker sem heartbeat por {{ segundos(c.tempoLimiteMs) }} é declarado morto.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>Workers</h2>
+    @if (c.workers.length === 0) {
+      <p class="vazio">Nenhum worker enviou heartbeat ainda. Eles aparecem aqui assim que sobem.</p>
+    } @else {
+      <table>
+        <tr><th>Worker</th><th>Heartbeat</th><th class="n">Último sinal</th><th>Carga</th><th class="chaves">Chaves</th></tr>
+        @for (w of c.workers; track w.id) {
+          <tr>
+            <td><b>{{ w.id }}</b></td>
+            <td><span class="tag" [class]="corDoEstado(w.estado)">{{ w.estado }}</span></td>
+            <td class="n">há {{ segundos(w.silencioMs) }}</td>
+            <td>
+              <span class="carga">
+                <span class="barra" aria-hidden="true"><i [style.width.%]="c.teto ? (w.chaves.length / c.teto) * 100 : 0"></i></span>
+                {{ w.chaves.length }} de {{ c.teto }}
+              </span>
+            </td>
+            <td class="chaves">
+              @for (chave of w.chaves; track chave) {
+                <span class="chip">{{ chave }}</span>
+              }
+            </td>
+          </tr>
+        }
+      </table>
+    }
+  </section>
+
+  <section class="card">
+    <h2>Últimas mudanças no anel</h2>
+    @if (c.mudancas.length === 0) {
+      <p class="vazio">Nenhuma mudança registrada. Entradas e saídas de workers aparecem aqui.</p>
+    } @else {
+      <ul class="registro">
+        @for (m of c.mudancas; track $index) {
+          <li>{{ m }}</li>
+        }
+      </ul>
+    }
+  </section>
+}
+
+<section class="card">
+  <div class="cabecalho-secao">
+    <div>
+      <h2>Conferência de consistência</h2>
+      <p class="nota">Conta os eventos por situação e recalcula a tabela de cada chave para comparar com a que os workers gravaram.</p>
+    </div>
+    <button type="button" class="sec" (click)="conferir()">Conferir agora</button>
+  </div>
+  @if (consistencia(); as k) {
+    <div class="numeros conferencia">
+      <div><span class="numero">{{ k.eventos }}</span><span class="numero-rotulo">eventos recebidos</span></div>
+      <div><span class="numero">{{ k.pendentes }}</span><span class="numero-rotulo">pendentes</span></div>
+      <div><span class="numero">{{ k.aplicados }}</span><span class="numero-rotulo">aplicados</span></div>
+      <div><span class="numero">{{ k.aplicadosMaisDeUmaVez }}</span><span class="numero-rotulo">aplicados mais de uma vez</span></div>
+      <div><span class="numero">{{ k.chavesInconsistentes }}<small> de {{ k.chaves }}</small></span><span class="numero-rotulo">chaves com divergência</span></div>
+    </div>
+    <p class="nota">Superados por um resultado mais novo: {{ k.superados }}.</p>
+  }
+</section>

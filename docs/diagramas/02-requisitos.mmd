@@ -1,0 +1,22 @@
+flowchart TB
+    meta["Apurar a chave certo, mesmo sob carga e sob falha"]
+    meta --> poo["Apuração (POO)"]
+    meta --> reg["Registro e consulta"]
+    meta --> sd["Distribuição (SD)"]
+
+    poo --> rf5["RFn-005 Pontuar e ordenar<br/>core: Modalidade, Chave"]
+    poo --> rf6["RFn-006 Desempatar na ordem do regulamento<br/>core: Classificador, critérios"]
+    poo --> rf7["RFn-007 Mostrar o critério decisivo<br/>core: Posicao, tela"]
+    poo --> rnf10["RnF-010 Nova modalidade sem mudar o Classificador<br/>core: Modalidade"]
+
+    reg --> rf1["RFn-001 Manter chave<br/>dispatcher: ChaveService"]
+    reg --> rf2["RFn-002 Registrar resultado<br/>dispatcher: ResultadoService"]
+    reg --> rf3["RFn-003 Validar pela modalidade<br/>core: Modalidade.validar"]
+    reg --> rf9["RFn-009 Consultar classificação<br/>dispatcher, tela"]
+    reg --> rf10["RFn-010 Retificar e recalcular<br/>worker: ApuracaoService"]
+
+    sd --> rnf1["RnF-001 Disponibilidade na queda<br/>cluster: DetectorDeFalhas"]
+    sd --> rnf2["RnF-002 Durabilidade<br/>evento gravado antes da fila"]
+    sd --> rnf3["RnF-003 Idempotência<br/>eventoId único e estado APLICADO"]
+    sd --> rnf4["RnF-004 Ordem por chave<br/>trava da chave e seq"]
+    sd --> rnf5["RnF-005 Balanceamento<br/>cluster: AnelDeHash"]
